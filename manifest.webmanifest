@@ -1,0 +1,1 @@
+{"name": "座標へ歩く", "short_name": "座標へ歩く", "lang": "ja", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "background_color": "#ffffff", "theme_color": "#0b2433", "icons": [{"src": "./icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}

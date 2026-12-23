@@ -5,65 +5,73 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="referrer" content="no-referrer">
 <!-- 外へ出てよいのは国土地理院の写真だけ。ほかへは、つながらない -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://cyberjapandata.gsi.go.jp data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
-<title>座標へ歩く 試し v0.2</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://cyberjapandata.gsi.go.jp data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<title>座標へ歩く</title>
+<meta name="aruku-han" content="v0.3-0a0e18">
+<meta name="theme-color" content="#0b2433">
+<link rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{--n:#0b2433;--b:#0b4fc4;--o:#b83a00;--g:#0a6b38;--y:#ffc21a;--r:#b00020;--w:#fff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--n);font-family:"BIZ UDPGothic","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI",sans-serif;font-weight:700;overscroll-behavior:none}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-#ue{display:flex;align-items:center;padding:6px 12px 4px;gap:8px;min-height:92px}
+#ue{display:flex;align-items:center;padding:4px 12px 2px;gap:8px}#ue .hi{display:flex;align-items:baseline;gap:10px;overflow:hidden}
 #ue>div{flex:1;min-width:0}
-#iku{font-size:18px;white-space:nowrap}#kyori{font-size:46px;line-height:1.05;color:var(--o);white-space:nowrap}#kotoba{white-space:pre-line;font-size:16px;line-height:1.25;min-height:40px}#iku{overflow:hidden;text-overflow:ellipsis}
+#iku{font-size:18px;white-space:nowrap}#kyori{font-size:46px;line-height:1.05;color:var(--o);white-space:nowrap}#kotoba{white-space:pre-line;font-size:16px;line-height:1.2;height:39px;overflow:hidden}#iku{overflow:hidden;text-overflow:ellipsis}
 #ya{width:78px;height:78px;flex:none}
 #obi{padding:5px 12px;font-size:17px;line-height:1.3;background:var(--y);color:#000}
-#obi.g{background:var(--g);color:#fff}#obi.r{background:var(--r);color:#fff}
-#chizu{flex:1;position:relative;min-height:90px;background:#eef2f4;overflow:hidden}
+#obi.a{background:#ff8a1f}#obi.g{background:var(--g);color:#fff}#obi.r{background:var(--r);color:#fff}
+#chizu{flex:1;position:relative;min-height:90px;background:#fff;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.mb{position:absolute;right:8px;width:52px;height:52px;border-radius:12px;border:2px solid var(--n);background:#fff;color:var(--n);font:700 26px sans-serif}
-#kita{font-size:15px;line-height:1.1}
-#moto{position:absolute;left:6px;bottom:24px;background:#fff;padding:1px 6px;font-size:13px;display:none}
-#chui{position:absolute;left:0;right:0;bottom:0;background:#fffffff0;font-size:13px;line-height:20px;text-align:center}
-#nashi{position:absolute;right:4px;bottom:22px;background:#fff;padding:0 5px;font-size:13px}
-#zen{left:6px;right:auto;top:60px;font-size:16px;padding:0;white-space:nowrap}
-#tm2{padding:0 12px 2px;font-size:13px;line-height:1.3;font-weight:400}
-#tsugi{display:none;margin:4px 8px 0;min-height:56px;font-size:19px}
-.ten{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;border:0;border-bottom:1px solid #9aa;background:#fff;color:var(--n);font:inherit;padding:8px 4px;min-height:60px}.ten b{font-size:19px}.ten i{font-style:normal;font-size:20px;color:var(--o);text-align:right}.ten u{text-decoration:none;font-size:15px;font-weight:400;grid-column:1/3}.ten.o{background:#ffe9dd}
+.mb{position:absolute;right:8px;min-width:56px;height:56px;border-radius:12px;border:2px solid var(--n);background:#fff;color:var(--n);font:700 28px sans-serif}
+#moto{position:absolute;right:4px;bottom:26px;background:#fff;padding:1px 6px;font-size:16px;display:none}
+#chui{position:absolute;left:0;right:0;top:0;background:#fffffff0;font-size:16px;line-height:24px;height:24px;text-align:center;white-space:nowrap;overflow:hidden;font-feature-settings:"palt";letter-spacing:-.9px;z-index:1}
+#nashi{position:absolute;right:4px;bottom:2px;background:#fff;padding:0 5px;font-size:16px}
+#kb,#miru{left:6px;right:auto;font-size:16px;line-height:1.15;padding:0 8px;white-space:pre}#kb{top:86px}#miru{bottom:30px;min-width:104px;display:none;background:var(--n);color:#fff}#irob{font-size:16px;line-height:1.15;display:none}#hiro,#sema{display:none}.mi #hiro,.mi #sema{display:block}
+#akari{position:absolute;left:4px;bottom:2px;background:#fff;padding:0 5px;font-size:16px}
+#tm2{padding:0 12px 2px;font-size:16px;line-height:1.3;font-weight:400}
+#kuwa{display:none;flex:0 1 auto;max-height:46%;overflow:hidden auto;border-top:3px solid var(--n)}.kw #kuwa{display:block}.kw .mb:not(#kb){display:none!important}.kw #kb{top:30px;left:auto;right:6px}.kw #ll{white-space:normal}
+#shimo{padding:4px 8px 6px;background:#fff}#info{display:block;width:100%;min-height:56px;border:2px solid var(--n);border-radius:12px;background:#fff;color:var(--n);font:inherit;text-align:left;padding:2px 10px;line-height:1.25}#info b{font-size:20px}#info i{font-style:normal;font-size:22px;margin-right:4px}#info>div,#tsugi,#fuda h2,#fuda p{overflow-wrap:anywhere}#iku{display:none}#in2{font-size:17px}
+#s2{display:flex;gap:10px;margin-top:6px}#s2 .k{flex:1;min-height:58px;font-size:19px;white-space:pre-line}#tsugi{display:none}
+.sue{margin:10px 0 0;padding:6px 8px;background:var(--n);color:#fff;font-size:18px}.kg{border-top:1px solid #9aa;padding:4px 0 8px}.kg p{margin:2px 0}
+.ten{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;border:0;border-bottom:1px solid #9aa;background:#fff;color:var(--n);font:inherit;padding:8px 4px;min-height:60px}.ten b{font-size:19px}.ten i{font-style:normal;font-size:20px;color:var(--o);text-align:right}.ten u{text-decoration:none;font-size:16px;font-weight:400;grid-column:1/3}.ten.o{background:#ffe9dd}
 #shita{padding:5px 12px 3px;font-size:18px;line-height:1.32}
-#xy{font-size:21px;white-space:nowrap}#ll{font-size:14px;font-weight:400;white-space:nowrap}
+#xy{font-size:21px;white-space:nowrap}#ll{font-size:16px;font-weight:400;white-space:nowrap}
+#app.nz #taka,#app.nz #tm2{display:none}
 #taka{display:flex;gap:6px;padding:3px 8px}
-#taka button{flex:1;border:2px solid var(--n);border-radius:10px;background:#fff;color:var(--n);font:inherit;font-size:15px;padding:3px 4px;line-height:1.2;min-height:56px}
+#taka button{flex:1;border:2px solid var(--n);border-radius:10px;background:#fff;color:var(--n);font:inherit;font-size:16px;padding:3px 4px;line-height:1.2;min-height:56px}
 #taka b{display:block;font-size:22px;color:var(--o);white-space:nowrap;letter-spacing:-.5px}
 #taka b.u{font-size:16px;font-weight:400;color:var(--n);letter-spacing:-.8px}
-#kagi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 8px 8px}
-.k{min-height:54px;border:0;border-radius:12px;background:var(--b);color:#fff;font:inherit;font-size:17px;line-height:1.15;padding:4px}
+#kagi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 8px 8px}
+.k{min-height:56px;border:0;border-radius:12px;background:var(--b);color:#fff;font:inherit;font-size:17px;line-height:1.15;padding:4px}
 .k.o{background:var(--o)}.k.h{background:#3b4a54}.k.s{background:#fff;color:var(--n);border:2px solid var(--n)}.k.r{background:var(--r)}.k.g{background:var(--g)}
 #fuda{position:absolute;left:0;right:0;bottom:0;max-height:76%;overflow:auto;background:#fff;border-top:5px solid var(--n);border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:none;font-size:18px;line-height:1.45;box-shadow:0 -4px 18px #0005}
 #fuda.z{max-height:none;top:0;border-radius:0;border:0}
 #fuda h2{margin:0 0 6px;font-size:24px}#fuda p{margin:6px 0}
-#fuda .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#fuda .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
-#fuda .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+#fuda .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#fuda .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+#fuda .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
 #fuda .w{width:100%;min-height:62px;font-size:21px;margin-top:10px}
 #fuda table{width:100%;border-collapse:collapse;font-size:17px}#fuda td,#fuda th{padding:4px 4px;border-bottom:1px solid #9aa;text-align:right;white-space:nowrap}#fuda td:first-child,#fuda th:first-child{text-align:left}
 #fuda input{width:100%;font:700 28px sans-serif;padding:8px;border:3px solid var(--n);border-radius:10px;color:var(--n);background:#fff}
-.sm{font-size:15px;font-weight:400}.ki{background:var(--y);color:#000;padding:8px 10px;border-radius:10px}.ak{background:var(--r);color:#fff;padding:8px 10px;border-radius:10px}
-@media (orientation:landscape) and (max-height:500px) and (min-width:600px){#app{display:grid;grid-template-columns:1fr 372px;grid-template-rows:auto auto auto 1fr auto}#chizu{grid-column:1;grid-row:1/5}#kagi{grid-column:1;grid-row:5}#ue{grid-column:2;grid-row:1}#obi{grid-column:2;grid-row:2}#shita{grid-column:2;grid-row:3}#taka{grid-column:2;grid-row:4;align-self:start}#tm2{grid-column:2;grid-row:5;font-size:12px}#ue{min-height:0;padding:2px 12px}#kyori{font-size:32px}#iku{font-size:16px}#kotoba{font-size:14px;min-height:35px}#ya{width:58px;height:58px}#obi{font-size:15px;padding:3px 12px}#shita{font-size:15px;line-height:1.25}#xy{font-size:18px}#ll{font-size:12px}#taka button{min-height:48px}#tsugi{grid-column:2;grid-row:5;z-index:1}}
-@media (max-height:680px) and (orientation:portrait){#kyori{font-size:36px}#ya{width:66px;height:66px}#shita{font-size:16px;line-height:1.25}#ll{font-size:13px}#tm2{font-size:12px}#tsugi{min-height:50px}}
+.sm{font-size:16px;font-weight:400}.ki{background:var(--y);color:#000;padding:8px 10px;border-radius:10px}.ak{background:var(--r);color:#fff;padding:8px 10px;border-radius:10px}
+@media (orientation:landscape) and (max-height:500px) and (min-width:600px){#app{display:grid;grid-template-columns:1fr 372px;grid-template-rows:auto auto 1fr auto}#chizu{grid-column:1;grid-row:1/5}#ue{grid-column:2;grid-row:1}#obi{grid-column:2;grid-row:2}#kuwa{grid-column:2;grid-row:3;max-height:none;min-height:0}#shimo{grid-column:2;grid-row:4}#kyori{font-size:34px}#ya{width:62px;height:62px}#fuda{left:auto;width:60%;max-height:88%}.kw #ue{display:none}}
+@media (max-height:700px) and (orientation:portrait){#kyori{font-size:36px}#ya{width:62px;height:62px}#ue{padding:2px 12px 0}#s2 .k{font-size:17px}#shita{font-size:16px;line-height:1.25}#obi{padding:3px 12px}}
 </style>
 </head>
 <body>
 <div id="app">
- <div id="ue"><div><div id="iku">行き先なし</div><div id="kyori">―</div><div id="kotoba">［ここを始点にする］を押す</div></div>
+ <div id="ue"><div><div class="hi"><div id="kyori">―</div><div id="iku">行き先なし</div></div><div id="kotoba"></div></div>
   <svg id="ya" viewBox="-50 -50 100 100"><circle r="47" fill="#fff" stroke="#0b2433" stroke-width="4"/><path id="yap" d="M0,-38 L25,24 L0,10 L-25,24 Z" fill="#b83a00" visibility="hidden"/></svg></div>
  <div id="obi">位置を待っています</div>
  <div id="chizu"><canvas id="cv"></canvas>
-  <button class="mb" id="kita" style="top:8px">北を<br>上</button><button class="mb" id="hiro" style="top:66px">＋</button><button class="mb" id="sema" style="top:124px">－</button><button class="mb" id="zen">全部</button><div id="moto">写真：国土地理院</div><div id="nashi"></div><div id="chui">目安の案内。杭の位置出し・高さの管理に使わない</div></div>
- <div id="shita"><div id="xy">X ―　Y ―</div><div id="sok">測点 ―</div><div id="tk">高さ ―</div><div id="ll">緯度 ―　経度 ―</div></div>
+  <button class="mb" id="irob" style="top:32px">色の<br>見本</button><button class="mb" id="hiro" style="top:96px">＋</button><button class="mb" id="sema" style="top:162px">－</button><div id="moto">写真：国土地理院</div><div id="nashi"></div><div id="chui">位置の目安。杭の位置出し・高さの管理には使わない</div><button class="mb" id="kb">くわしく</button><button class="mb" id="miru"></button><div id="akari"></div></div>
+ <div id="kuwa"><div id="shita"><div id="xy">X ―　Y ―</div><div id="sok">測点 ―</div><div id="tk">高さ ―</div><div id="ll">緯度 ―　経度 ―</div></div>
  <div id="taka"><button id="t1"><span id="n1">表層の上まで</span><b id="d1">―</b></button><button id="t2"><span id="n2">掘る底まで</span><b id="d2">―</b></button></div>
  <div id="tm2"></div>
- <button class="k g" id="tsugi"></button>
- <div id="kagi"><button class="k o" id="k1">ここを<br>始点にする</button><button class="k" id="k2">点の一覧<br>（近い順）</button><button class="k" id="k3">ここの数量</button>
-  <button class="k" id="k4">ここの地面の<br>高さを入れる</button><button class="k h" id="k5">写真を出す</button><button class="k h" id="k6">図面の層<br>ほか・消す</button></div>
+ <div id="kagi"><button class="k g" id="k7">現場の<br>ファイルを読む</button><button class="k" id="k2">点の一覧<br>（近い順）</button><button class="k" id="k3">ここの数量</button>
+  <button class="k" id="k4">ここの地面の<br>高さを入れる</button><button class="k h" id="k5">写真を出す</button><button class="k h" id="k6">図面の層<br>ほか・消す</button><button class="k s" id="zen">全部を見る</button><button class="k s" id="kita">北を上</button><button class="k s" id="k1">試しの道を<br>置く</button><button class="k s" id="maeb" style="visibility:hidden">◀ 前の点</button></div>
+ </div>
+ <div id="shimo"><button id="info"><div><i id="in0"></i><b id="in1"></b></div><div id="in2"></div></button><div id="s2"><button class="k g" id="haka">測った</button><button class="k o" id="tsugi"></button></div></div>
  <div id="fuda"></div><input type="file" id="fi" multiple style="display:none">
 </div>
 <script>
@@ -656,20 +664,26 @@ const TM=(()=>{const a=6378137,f=1/298.257222101,n=f/(2-f),n2=n*n,n3=n2*n,n4=n3*
  inv:(N,E)=>{const X=(N+M0)/(k*A),Y=E/(k*A);let x=X,y=Y;for(let j=0;j<4;j++){const m=2*(j+1);x-=be[j]*Math.sin(m*X)*Math.cosh(m*Y);y-=be[j]*Math.cos(m*X)*Math.sinh(m*Y)}
   const h=Math.asin(Math.sin(x)/Math.cosh(y));let q=h;for(let j=0;j<4;j++)q+=de[j]*Math.sin(2*(j+1)*h);return[q/RAD,131+Math.atan2(Math.sinh(y),Math.cos(x))/RAD]}}})();
 
+const HAN='v0.3-0a0e18';
 /* ===== 決めた数 ===== */
 const NAGA=40,HABA=7.5,KAN=5,SOU=[['表層',.05,'#30343a'],['上層路盤',.15,'#8b8272'],['下層路盤',.35,'#b09f7c'],['置換',.25,'#cbbd8c']],FUKA=.8;
 const HENKAKU=-7; /* 磁石の北は真北より西へ約 7 度（九州の目安） */
 const SA=['左','中心','右'],SB=[-HABA/2,0,HABA/2];
 /* ===== 持つ物 ===== */
 let mode='',P=null,uke=0,muki=null,mukiMoto='',ank=null,tobi=null,err='',ppm=8,kitaUe=false,shashin=false,taiMsg='',fudaNa='',shitsu='';
-const KARA=()=>({road:null,hos:null,sel:null,sumi:[],sima:null,osu:null,tasu:[],tasuN:0,zu:null,motsu:1.5,motsuS:true});let S=KARA(),chaku=null,zentai=false,sc=8;
+const KARA=()=>{const o={road:null,hos:null,sel:null,sumi:[],kumi:[],kumiN:0,jun:null,junI:0,oeta:{},osu:null,tasu:[],tasuN:0,zu:null,motsu:1.5,motsuS:true};
+ Object.defineProperty(o,'sima',{enumerable:false,get(){return o.kumi[0]||null},set(v){o.kumi=v?[Object.assign(v,{k:1,iro:0,kata:0,dasu:true})]:[];o.kumiN=v?1:0}});return o};let S=KARA(),chaku=null,zentai=false,sc=8;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const KEY=()=>mode==='t'?'aruku_v2_tameshi':'aruku_v2';
-function hozon(){try{localStorage.setItem(KEY(),JSON.stringify(S));shitsu=''}catch(e){shitsu='端末に残せません（閉じると線が消えます）'}}
-function yomu(){S=KARA();chaku=null;try{const o=JSON.parse(localStorage.getItem(KEY())||'null');if(o&&typeof o==='object'){
+const MAEKEY=()=>KEY().replace('_v3','_v2');
+const KEY=()=>mode==='t'?'aruku_v3_tameshi':'aruku_v3';
+function hozon(){const t=JSON.stringify(S);sNokosu(t);try{localStorage.setItem(KEY(),t);shitsu=''}catch(e){shitsu='端末に残せません（閉じると線が消えます）'}}
+function yomu(){S=KARA();chaku=null;try{const o=JSON.parse(localStorage.getItem(KEY())||localStorage.getItem(MAEKEY())||'null');if(o&&typeof o==='object'){
   const r=o.road;if(r&&num(r.X)&&num(r.Y)&&num(r.a))S.road={X:r.X,Y:r.Y,a:r.a,z:num(r.z)?r.z:null,mi:!!r.mi};
   const h=o.hos;if(h&&(num(h.off)||num(h.man)))S.hos={off:num(h.off)?h.off:null,man:num(h.man)?h.man:null,X:h.X,Y:h.Y,m:num(h.m)?h.m:null};
-  const m=o.sima;if(m&&Array.isArray(m.ten))S.sima={na:String(m.na||''),ten:m.ten.filter(t=>Array.isArray(t)&&num(t[1])&&num(t[2])).map(t=>[String(t[0]),t[1],t[2],num(t[3])?t[3]:null])};
+  if(!o.kumi&&o.sima&&Array.isArray(o.sima.ten)){o.kumi=[{k:1,na:String(o.sima.na||'').replace(/\.sim$/i,''),ten:o.sima.ten,iro:0,kata:0}]}
+  if(Array.isArray(o.kumi)){S.kumi=o.kumi.filter(g=>g&&num(g.k)&&Array.isArray(g.ten)).map(g=>({k:g.k,na:String(g.na||''),iro:(g.iro>>>0)%6,kata:(g.kata>>>0)%6,dasu:g.dasu!==false,ten:g.ten.filter(t=>Array.isArray(t)&&num(t[1])&&num(t[2])).map(t=>[String(t[0]),t[1],t[2],num(t[3])?t[3]:null])}));S.kumiN=Math.max(0,...S.kumi.map(g=>g.k))}
+  const q=o.jun;if(q&&Array.isArray(q.gun)&&q.gun.every(g=>g&&Array.isArray(g.ten)&&g.ten.every(t=>Array.isArray(t)&&num(t[1])&&num(t[2])))){S.jun={na:String(q.na||''),gun:q.gun.map(g=>({su:String(g.su),ten:g.ten.map(t=>[String(t[0]),t[1],t[2]])}))};S.junI=o.junI>>>0}
+  if(o.oeta&&typeof o.oeta==='object')for(const i in o.oeta)if(num(o.oeta[i]))S.oeta[i]=o.oeta[i];
   if(o.osu&&num(o.osu.X)&&num(o.osu.Y))S.osu={X:o.osu.X,Y:o.osu.Y,moto:String(o.osu.moto||''),nama:Array.isArray(o.osu.nama)?o.osu.nama:[o.osu.X,o.osu.Y],sai:num(o.osu.sai)?o.osu.sai:.1};
   if(Array.isArray(o.tasu))S.tasu=o.tasu.filter(t=>t&&num(t.k)&&num(t.X)&&num(t.Y)).map(t=>({k:t.k,na:String(t.na),X:t.X,Y:t.Y,z:num(t.z)?t.z:null,zMoto:String(t.zMoto||'')}));S.tasuN=Math.max(num(o.tasuN)?o.tasuN:0,0,...S.tasu.map(t=>t.k));
   if(o.zu&&typeof o.zu==='object')S.zu=o.zu;if(num(o.motsu)&&o.motsu>=0&&o.motsu<=5){S.motsu=o.motsu;S.motsuS=o.motsuS!==false}
@@ -677,18 +691,24 @@ function yomu(){S=KARA();chaku=null;try{const o=JSON.parse(localStorage.getItem(
 let TEN=[];
 /* 点は 2 通り：練習の線（m:測点:左右）と SIMA（s:番）。z＝計画高、無い時は null（0 にしない） */
 function tenTsukuru(){TEN=[];if(S.road){const{X,Y,a,z}=S.road,c=Math.cos(a*RAD),s=Math.sin(a*RAD);for(let t=0;t<=NAGA;t+=KAN)for(let j=0;j<3;j++)TEN.push({id:'m:'+t+':'+j,t,j,na:tenNa(t,j),mi:!!S.road.mi,rui:'練習の線',zMoto:'練習の線＝始点の地面',mj:'+'+t+' '+SA[j],sok:'練習+'+t,z,X:X+t*c-SB[j]*s,Y:Y+t*s+SB[j]*c})}
- if(S.sima)S.sima.ten.forEach((q,i)=>TEN.push({id:'s:'+i,t:null,j:null,na:q[0],rui:'SIMA',zMoto:'SIMA の高さの欄',mj:q[0],sok:sokuten(q[0]),z:q[3],X:q[1],Y:q[2]}));
+ for(const g of S.kumi)g.ten.forEach((q,i)=>TEN.push({id:kumiId(g,i),t:null,j:null,na:q[0],rui:'SIMA',g,off:!g.dasu,zMoto:'SIMA の高さの欄',mj:q[0],sok:sokuten(q[0]),z:q[3],X:q[1],Y:q[2]}));
  for(const q of S.tasu)TEN.push({id:'t:'+q.k,t:null,j:null,na:q.na,rui:'足した点',zMoto:q.zMoto,mj:q.na,sok:shirabe(q.X,q.Y).sok,z:q.z,X:q.X,Y:q.Y});
- if(S.osu){const q=S.osu,r=shirabe(q.X,q.Y);TEN.push({id:'o',t:null,j:null,na:'押した所',rui:'押した所',zMoto:r.zMoto,mj:'押した所',sok:r.sok,z:r.z,X:q.X,Y:q.Y})}}
+ if(S.osu){const q=S.osu,r=shirabe(q.X,q.Y);TEN.push({id:'o',t:null,j:null,na:'押した所',rui:'押した所',zMoto:r.zMoto,mj:'押した所',sok:r.sok,z:r.z,X:q.X,Y:q.Y})}
+ for(const p of TEN)p.kagi=kagi(p.na,p.X,p.Y);junNarabe()}
+const MIE=()=>TEN.filter(p=>!p.off||p.id===S.sel);
 const sokuten=n=>{const m=String(n).normalize('NFKC').replace(/\s/g,'');return/^[A-Za-z]{1,3}\+\d+(\.\d+)?$/.test(m)?m:null};
 const tenNa=(t,j)=>`練習+${t} ${SA[j]}`, selTen=()=>S.sel&&TEN.find(p=>p.id===S.sel)||null;
-const kei=z=>z===null?'高さなし':'計画高 '+z.toFixed(3);
-function iku(id){fureta='';S.sel=id;S.sumi=S.sumi.filter(x=>x!==id);chaku=null;hozon();kaku()}
+const kei=z=>z===null?'':'計画高 '+z.toFixed(3)+'　';
+function iku(id){fureta='';S.sel=id;const jj=JL.findIndex(q=>q.id===id);if(jj>=0)S.junI=jj;S.sumi=S.sumi.filter(x=>x!==id);chaku=null;hozon();kaku()}
 const tooi=p=>P?Math.hypot(p.X-P.X,p.Y-P.Y):null;
-function tsugiTen(){let m=null,d=1e18;if(P)for(const p of TEN){if(p.id===S.sel||p.id==='o'||S.sumi.includes(p.id))continue;const k=tooi(p);if(k<d){d=k;m=p}}return m}
-/* 着いた目安：誤差 10cm 以内の時は 10cm、スマホだけの時は画面の上で 1m（誤差が 10m を超える時・分からない時は言わない） */
+function tsugiTen(){let m=null,d=1e18;if(P)for(const p of TEN){if(p.id===S.sel||p.off||p.id==='o'||S.sumi.includes(p.id))continue;const k=tooi(p);if(k<d){d=k;m=p}}return m}
+/* 誤差 10 cm まで＝10 cm で「着きました」。1 m まで＝1 m で「着いた目安」。それより大きい時は言い切らず、画面の距離が誤差の中に入ったら「この近く（±○ m）」（離れて 1.6 倍を超えるまで出しておく）。
+   誤差が 10 m を超えたら「粗い」：何も言わない。8 m を切って 10 秒続いたら、ふつうへ戻る */
+let arai=false,araiT=null,araiN=0;
+function araiMiru(){const a=P.acc,n=performance.now();if(a===null){araiT=null;return}if(!arai){if(a>10){arai=true;araiT=null}}else if(a>=8)araiT=null;else if(araiT===null||P.t<araiT){araiT=P.t;araiN=n}else if(P.t-araiT>=10000||n-araiN>=10000){arai=false;araiT=null}}
+const hairu=a=>a<=.1?[.1,.1]:[Math.max(1,a),Math.max(1.5,1.6*a)],maruM=a=>a>1?'±'+Math.ceil(a-1e-6)+' m':gosa(a);
 let fureta='';
-function chakuMiru(){const t=selTen(),d=t&&P?tooi(t):null;if(d===null||fudaNa==='muki'||tobi||P.acc===null||P.acc>10||d>(P.acc<=.1?.1:1)){chaku=null;return}
+function chakuMiru(){const t=selTen(),d=t&&P?tooi(t):null;if(d===null||fudaNa==='muki'||tobi||arai||P.acc===null||P.acc>10||d>hairu(P.acc)[chaku&&chaku.id===t.id?1:0]){chaku=null;return}
  chaku={id:t.id,d,acc:P.acc};if(!S.sumi.includes(t.id)){S.sumi.push(t.id);hozon()}if(fureta!==t.id){fureta=t.id;try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}}
 const m360=d=>((d%360)+360)%360, m180=d=>{d=m360(d);return d>180?d-360:d};
 const shusa=(la,lo)=>(lo-131)*Math.sin(la*RAD); /* 真北と X の向きの差（度） */
@@ -701,9 +721,9 @@ window.arukuIchi=function(o){
  const t=num(o.t)?o.t:Date.now(),p={lat:o.lat,lon:o.lon,X:q[0],Y:q[1],acc:num(o.acc)&&o.acc>0?o.acc:null,alt:num(o.alt)?o.alt:null,altAcc:num(o.altAcc)&&o.altAcc>0?o.altAcc:null,t};
  const now=performance.now();
  if(P){const d=Math.hypot(p.X-P.X,p.Y-P.Y),dt=Math.max((t-P.t)/1000,.5);if(d>10+(P.acc||0)&&d/dt>8){tobi={d,made:now+5000};ank=null}}
- P=p;uke=now;err='';
+ P=p;uke=now;err='';araiMiru();
  if(!ank)ank=[p.X,p.Y];
- else{const d=Math.hypot(p.X-ank[0],p.Y-ank[1]);if(d>Math.max(3,Math.min(p.acc||0,10)*.7)){if(mukiMoto!=='コンパス'&&mukiMoto!=='ためし'){muki=m360(Math.atan2(p.Y-ank[1],p.X-ank[0])/RAD);mukiMoto='歩いた向き'}ank=[p.X,p.Y]}}
+ else{const d=Math.hypot(p.X-ank[0],p.Y-ank[1]);if(d>Math.max(3,Math.min(p.acc||0,10)*.7)){if(mukiMoto!=='コンパス'&&mukiMoto!=='練習'){muki=m360(Math.atan2(p.Y-ank[1],p.X-ank[0])/RAD);mukiMoto='歩いた向き'}ank=[p.X,p.Y]}}
  chakuMiru();kaku();return true};
 window.arukuMuki=function(d){d=+d;if(!num(d)||mode==='t')return false;muRec(d-(P?shusa(P.lat,P.lon):0),'コンパス');return true};
 function muRec(g,moto){g=m360(g);if(muki===null||mukiMoto!==moto)muki=g;else muki=m360(muki+m180(g-muki)*.35);mukiMoto=moto;kaku()}
@@ -727,11 +747,13 @@ function ima(){
  if(ZU.tin&&r.al.z!==null&&r.G!==null&&r.Gh!=='mi')r.men=r.al.z-r.G;const t=selTen();if(t){r.ten=t;const dx=t.X-P.X,dy=t.Y-P.Y;r.kyori=Math.hypot(dx,dy);r.sa=t.z===null||r.G===null||r.Gh==='mi'&&t.t===null?null:t.z-r.G;r.hou=m360(Math.atan2(dy,dx)/RAD)}
  return r}
 function suryo(L){const m=L*HABA;return{m2:m,so:SOU.map(s=>[s[0],s[1],m*s[1]]),hori:m*FUKA}}
-window.aruku={ZU:()=>ZU,shirabe:(x,y)=>shirabe(x,y),V:()=>({...V,sc}),jiyu:()=>jiyu,ima:()=>ima(),S:()=>S,TEN:()=>TEN,TM,suryo,muki:()=>[muki,mukiMoto],n:0,tile:()=>tiles.size,han:'v0.2'};
+window.aruku={ZU:()=>ZU,shirabe:(x,y)=>shirabe(x,y),JL:()=>JL,V:()=>({...V,sc}),jiyu:()=>jiyu,ima:()=>ima(),S:()=>S,TEN:()=>TEN,TM,suryo,muki:()=>[muki,mukiMoto],n:0,tile:()=>tiles.size,han:HAN};
 
 /* ===== 字の形 ===== */
 const kn=(v,k)=>{const s=Math.abs(v).toFixed(k),[a,b]=s.split('.');return(v<0&&+s!==0?'-':'')+a.replace(/\B(?=(\d{3})+$)/g,',')+(b?'.'+b:'')};
 const nagasa=d=>d<.995?Math.round(d*100)+' cm':d<10?d.toFixed(2)+' m':d<1000?d.toFixed(1)+' m':(d/1000).toFixed(1)+' km';
+const takaJi=(v,a,n)=>a!==null&&a<=.1?v.toFixed(n):a!==null&&a<=1?'約 '+v.toFixed(1)+' m':'約 '+Math.round(v)+' m';
+const takaGo=a=>a!==null&&a>1?'（±'+Math.ceil(a-1e-6)+' m）':'（'+(a===null?'誤差は':'')+gosa(a)+'）';
 const gosa=a=>a===null?'分かりません':a<.995?'±'+Math.round(a*100)+' cm':'±'+a.toFixed(1)+' m';
 const ageru=d=>{const c=Math.round(d*100);return c===0?'ちょうど':(c>0?'上げる ':'下げる ')+(Math.abs(c)<1000?Math.abs(c)+' cm':Math.abs(d).toFixed(1)+' m')};
 const HOU=['北','北東','東','南東','南','南西','西','北西'],MAE=['まっすぐ前','右ななめ前','右','右ななめ後ろ','後ろ','左ななめ後ろ','左','左ななめ前'];
@@ -748,43 +770,45 @@ function kaku(){if(machi)return;machi=setTimeout(()=>{machi=0;mae=performance.no
 function jiKaku(){
  const r=ima(),now=performance.now(),furui=P?(now-uke)/1000:0;if(tobi&&now>=tobi.made)tobi=null;const yoi=!!P&&P.acc!==null&&P.acc<=.1&&!tobi&&furui<=5;let c='',o='';
  if(!P)o=err||(mode?'位置を待っています。空の見える所へ':'まだ始めていません');
- else{o=(mode==='t'?'ためし（にせの位置）　':'')+(yoi?'':'目安　')+'誤差 '+gosa(P.acc);if(yoi)c='g';
-  if(P.acc!==null&&P.acc>10)o+='　空の見える所で待つ';if(chaku&&chaku.id===S.sel&&!tobi&&!err)o=(mode==='t'?'ためし（にせの位置）　':'')+'着いた知らせ　誤差 '+gosa(P.acc)+(yoi?'':' の中のどこか');
-  if(tobi)o+='　位置が急に飛びました（'+nagasa(tobi.d)+'）。止まって待つ';
+ else{o=(mode==='t'?'練習中（本当の位置ではない）　':'')+(yoi?'':'目安　')+'誤差 '+gosa(P.acc);if(yoi)c='g';
+  if(arai){o=(mode==='t'?'練習中　':'')+(P.acc!==null&&P.acc<8?'位置が良くなってきました（'+maruM(P.acc)+'）。少し待つ':'今は位置が粗い（'+(P.acc===null?'誤差は分かりません':maruM(P.acc))+'）。空の見える所で 30 秒ほど待つ');c='a'}if(chaku&&chaku.id===S.sel&&!tobi&&!err)o=(mode==='t'?'練習中（本当の位置ではない）　':'')+(P.acc>1?'この近く':'着いた知らせ')+'　誤差 '+gosa(P.acc)+(yoi?'':' の中のどこか');
+  if(tobi&&!arai)o+='　位置が急に飛びました（'+nagasa(tobi.d)+'）。止まって待つ';
   if(furui>5){o='位置が '+Math.round(furui)+' 秒 止まっています。下の数は前の所の数（誤差 '+gosa(P.acc)+'）';c='r'}
   if(err)o=err+'　'+o}
  if(taiMsg&&shashin)o+='　'+taiMsg;if(shitsu)o+='　'+shitsu;
  tx('obi',o);if($('obi').className!==c)$('obi').className=c;
  const yap=$('yap');
- if(r.ten){const t=r.ten;tx('iku',(t.sok&&t.rui==='SIMA'?'測点 ':'')+t.na+' へ');tx('kyori',nagasa(r.kyori));
+ if(r.ten){const t=r.ten;tx('iku',(t.sok&&t.rui==='SIMA'?'測点 ':'')+t.na+' へ');tx('kyori',kyo(r.kyori));
   const tsu=!!chaku&&chaku.id===t.id&&!tobi&&!err&&furui<=5,yotta=tsu||S.sumi.includes(t.id),b=muki===null?r.hou:m360(r.hou-muki),k=b*RAD,f=r.kyori*Math.cos(k),g=r.kyori*Math.sin(k),
-  w=muki===null?(f>=0?'北へ ':'南へ ')+nagasa(Math.abs(f))+'・'+(g>=0?'東へ ':'西へ ')+nagasa(Math.abs(g)):(f>=0?'前へ ':'後ろへ ')+nagasa(Math.abs(f))+'・'+(g>=0?'右へ ':'左へ ')+nagasa(Math.abs(g));
-  tx('kotoba',tsu?(chaku.acc<=.1?'着きました（10 cm 以内）':'着いた目安（画面で 1 m 以内）')+'\n'+w:(muki===null?HOU[Math.round(b/45)%8]+'の方へ':MAE[Math.round(b/45)%8]+'へ')+'\n'+w);
-  $('kyori').style.color=tsu?'#0a6b38':'';yap.setAttribute('visibility','visible');yap.setAttribute('d',tsu?'M-26,0 L-8,18 L28,-20':'M0,-38 L25,24 L0,10 L-25,24 Z');yap.setAttribute('style',tsu?'fill:none;stroke:#0a6b38;stroke-width:12':'');yap.setAttribute('transform',tsu?'':'rotate('+b.toFixed(0)+')');
-  const n=yotta?tsugiTen():null;tx('tsugi',!yotta?'':(tsu?'':'寄った点から離れています。')+(n?'次に近い点へ ▶　'+n.na+'　'+nagasa(tooi(n)):'全部の点へ行きました（もう一度まわる）'));$('tsugi').style.display=yotta?'block':'none'}
- else{$('tsugi').style.display='none';tx('iku',TEN.length||ZU.dxf||ZU.al?'行き先なし':'点はまだありません');tx('kyori','―');tx('kotoba',ZU.dxf||ZU.al||ZU.tin?'図面を押すと、そこが行き先になる':TEN.length?'地図の点か［点の一覧］を押す':'［ここを始点にする］か［点の一覧］で SIMA を読む');yap.setAttribute('visibility','hidden')}
- const k=yoi?3:2;tx('xy',P?`X ${kn(P.X,k)}　Y ${kn(P.Y,k)}`:'X ―　Y ―');
- tx('sok',ZU.al&&r.al?(r.al.sok?r.al.sok+'　'+hanaNa(r.al.hana):'測点 ―　'+r.al.sokNashi):r.sok===null?(r.ten&&r.ten.sok?'行き先の測点 '+r.ten.sok:'測点 ―　左右 ―'+(S.sima&&!S.road?'（線が無い）':'')):sokNa(r.sok)+'　'+(Math.abs(r.hana)<.005?'中心 0.00 m':(r.hana<0?'左 ':'右 ')+Math.abs(r.hana).toFixed(2)+' m')+(r.naka?'':r.sok<0?'　始点の後ろ':r.sok>NAGA?'　終点の先':'　道の外'));
- let h=P?'高さ ―　スマホが高さを出していません':'高さ ―';const mg=v=>'（'+gosa(v)+'）';
+  w=muki===null?(f>=0?'北へ ':'南へ ')+kyo(Math.abs(f))+'・'+(g>=0?'東へ ':'西へ ')+kyo(Math.abs(g)):(f>=0?'前へ ':'後ろへ ')+kyo(Math.abs(f))+'・'+(g>=0?'右へ ':'左へ ')+kyo(Math.abs(g));
+  tx('kotoba',tsu?(chaku.acc<=.1?'着きました（10 cm 以内）':chaku.acc<=1?'着いた目安（画面で 1 m 以内）':'この近く（'+maruM(chaku.acc)+'）')+'\n'+w:(muki===null?HOU[Math.round(b/45)%8]+'の方へ':MAE[Math.round(b/45)%8]+'へ')+'\n'+w);
+  $('kyori').style.color=tsu?'#0a6b38':'';yap.setAttribute('visibility','visible');yap.setAttribute('d',tsu?chaku.acc>1?'M-24,0 A24,24 0 1 0 24,0 A24,24 0 1 0 -24,0':'M-26,0 L-8,18 L28,-20':'M0,-38 L25,24 L0,10 L-25,24 Z');yap.setAttribute('style',tsu?'fill:none;stroke:#0a6b38;stroke-width:12':'');yap.setAttribute('transform',tsu?'':'rotate('+b.toFixed(0)+')');
+  if(arai&&P&&r.kyori<=Math.max(P.acc||0,8)){tx('kyori','この近く');tx('kotoba','位置が粗いので、向きは出しません\n点は '+maruM(P.acc||10)+' の中のどこか');yap.setAttribute('visibility','hidden')}
+  if(!JL.length){const n=yotta?tsugiTen():null;tx('tsugi',!yotta?'':(tsu?'':'寄った点から離れています。')+(n?'次に近い点へ ▶\n'+n.na+'　'+kyo(tooi(n)):'全部の点へ行きました（もう一度まわる）'));$('tsugi').style.display=yotta?'block':'none'}}
+ else{if(!JL.length)$('tsugi').style.display='none';tx('iku',TEN.length||ZU.dxf||ZU.al?'行き先なし':'点はまだありません');tx('kyori','―');tx('kotoba',ZU.dxf||ZU.al||ZU.tin?'図面を押すと、そこが行き先になる':TEN.length?'地図の点か［点の一覧］を押す':'［くわしく］→［現場のファイルを読む］');yap.setAttribute('visibility','hidden')}
+ shimoKaku(r);const k=yoi?3:P&&P.acc!==null&&P.acc<=1?2:1;tx('xy',P?`X ${kn(P.X,k)}　Y ${kn(P.Y,k)}`:'X ―　Y ―');
+ tx('sok',ZU.al&&r.al?(r.al.sok?r.al.sok+'　'+hanaNa(r.al.hana):'測点 ―　'+r.al.sokNashi):r.sok===null?(r.ten&&r.ten.sok?'行き先の測点 '+r.ten.sok:'測点 ―　左右 ―'+(S.kumi.length&&!S.road?'（線が無い）':'')):sokNa(r.sok)+'　'+(Math.abs(r.hana)<.005?'中心 0.00 m':(r.hana<0?'左 ':'右 ')+Math.abs(r.hana).toFixed(2)+' m')+(r.naka?'':r.sok<0?'　始点の後ろ':r.sok>NAGA?'　終点の先':'　道の外'));
+ let h=P?'高さ ―　スマホが高さを出していません':'高さ ―';
  if(r.G!==null){if(r.Gh==='man')h=`今の地面 ${r.G.toFixed(2)}　入れた数のまま`+(P&&S.hos&&num(S.hos.X)?'（'+nagasa(Math.hypot(P.X-S.hos.X,P.Y-S.hos.Y))+' 前の所）':'');
-  else if(r.Gh==='mi')h=`スマホの高さ ${P.alt.toFixed(2)}`+mg(P.altAcc)+'高さは目安';else h=`今の地面（合わせ済み）${r.G.toFixed(P.altAcc!==null&&P.altAcc<=.1?3:2)}`+mg(P.altAcc)}
+  else if(r.Gh==='mi')h='スマホの高さ '+takaJi(P.alt,P.altAcc,2)+takaGo(P.altAcc)+'高さは目安';else h='今の地面（合わせ済み）'+takaJi(r.G,P.altAcc,3)+takaGo(P.altAcc)}
  tx('tk',h);tx('ll',P?`緯度 ${P.lat.toFixed(7)}　経度 ${P.lon.toFixed(7)}　平面直角2系`:'緯度 ―　経度 ―');
  const hm=r.G!==null&&(r.Gh==='mi'||r.Gh==='awase'&&(P.altAcc===null||P.altAcc>.1))?'（目安）':'';const sm=r.ten&&r.ten.t===null,me=!sm&&!S.road&&!!ZU.tin;
  tx('n1',(sm?'計画高まで':me?'設計の面まで':'表層の上まで')+hm);tx('n2',sm?'点の計画高':me?'設計の面の高さ':'掘る底まで'+hm);
  const zn=sm?r.ten.z:me?(r.al?r.al.z:null):r.sekkei,sd=sm?r.sa:me?r.men:r.ue,hon=sm||me,mada=hon&&!!P&&zn!==null&&(r.G===null||r.Gh==='mi');
  usui('d1',hon&&zn===null&&(sm||r.al)?'高さなし':mada?SAKI:saJi(sd,r));usui('d2',hon?(zn===null?(sm||r.al?'高さなし':'―'):zn.toFixed(3)):saJi(r.soko,r));
  const naka=[[sd,''],[hon?null:r.soko,'掘る底 ']].filter(q=>q[0]!==null&&r.G!==null&&r.Gh!=='man'&&P.altAcc!==null&&P.altAcc>Math.abs(q[0])).map(q=>q[1]+ageru(q[0]));
- tx('tm2',!hon&&!S.road?'':mada?'点や面の計画高は本物の高さ。スマホの高さは標高でない事が在り、差が逆に出るため、まだ出しません。':(naka.length?'計算の差 '+naka.join('・')+' は、高さの誤差 '+gosa(P.altAcc)+' の中。':'')+'差＝計画高（'+(sm?(r.ten.zMoto||'資料なし'):me?(r.al&&r.al.zMoto||'設計の面'):'練習の線＝始点の地面')+'）− 足もとの地面（'+(r.G===null?'まだ無い':r.Gh==='man'?'入れた数':(r.Gh==='awase'?'合わせたスマホの高さ':'スマホの高さ')+' − 持つ高さ '+S.motsu.toFixed(2)+' m'+(S.motsuS?'〔推定〕':''))+'）');
- if(fudaNa==='taka')souKaku(r);if(fudaNa==='sima'&&$('sk2')){const q=simaKyori(),c=q[1]?'ki':'';tx('sk2',q[0]);if($('sk2').className!==c)$('sk2').className=c}if(fudaNa==='muki')tx('mk',S.road?m360(S.road.a).toFixed(0)+' 度（北から右まわり）':'');if(fudaNa==='erabu')for(const e of $('fuda').querySelectorAll('.ten')){const p=TEN.find(q=>q.id===e.dataset.id);if(p&&P){const x=nagasa(tooi(p)),i=e.querySelector('i');if(i.textContent!==x)i.textContent=x}}}
+ $('app').classList.toggle('nz',hon&&zn===null);
+ tx('tm2',!hon&&!S.road?'':mada?'点や面の計画高は本物の高さ。スマホの高さは標高でない事が在り、差が逆に出るため、まだ出しません。':(naka.length?'計算の差 '+naka.join('・')+' は、高さの誤差 '+gosa(P.altAcc)+' の中。':'')+'差＝計画高（'+(sm?(r.ten.zMoto||'資料なし'):me?(r.al&&r.al.zMoto||'設計の面'):'練習の線＝始点の地面')+'）− 足もとの地面（'+(r.G===null?'まだ無い':r.Gh==='man'?'入れた数':(r.Gh==='awase'?'合わせたスマホの高さ':'スマホの高さ')+' − 持つ高さ '+S.motsu.toFixed(2)+' m'+(S.motsuS?'（おおよそ）':''))+'）');
+ if(fudaNa==='taka')souKaku(r);if(fudaNa==='sima'&&$('sk2')){const q=simaKyori(),c=q[1]?'ki':'';tx('sk2',q[0]);if($('sk2').className!==c)$('sk2').className=c}if(fudaNa==='muki')tx('mk',S.road?m360(S.road.a).toFixed(0)+' 度（北から右まわり）':'');if(fudaNa==='erabu')for(const e of $('fuda').querySelectorAll('.ten')){const p=TEN.find(q=>q.id===e.dataset.id);if(p&&P){const x=kyo(tooi(p)),i=e.querySelector('i');if(i.textContent!==x)i.textContent=x}}}
 
 const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,D=1,V=null;
 function ookisa(){const b=cv.getBoundingClientRect();D=Math.min(window.devicePixelRatio||1,2);W=b.width;H=b.height;const w=Math.round(W*D),h=Math.round(H*D);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;try{zuKaku()}catch(e){}}kaku()}
 const e2=(X,Y)=>{const n=X-V.X,e=Y-V.Y;return[V.x+(-n*V.s+e*V.c)*sc,V.y-(n*V.c+e*V.s)*sc]};
 const monosashi=()=>[2000,1000,500,200,100,50,20,10,5,2,1].find(v=>v*sc<=84)||1;
 function zuKaku(){
- cx.setTransform(D,0,0,D,0,0);cx.fillStyle='#eef2f4';cx.fillRect(0,0,W,H);
+ cx.setTransform(D,0,0,D,0,0);cx.fillStyle='#fff';cx.fillRect(0,0,W,H);
  if(!W||!P&&!TEN.length&&!ZU.dxf&&!ZU.al)return;const ar=TEN.length||ZU.dxf||ZU.al,zen=!jiyu&&(zentai&&ar||!P),kita=kitaUe||muki===null||zen,th=jiyu?jiyu.th:(kita?0:muki)*RAD;let c0=jiyu||P;sc=ppm;
- if(zen){let a=1e18,b=-1e18,c=1e18,d=-1e18;const mt=P?[...TEN,P]:TEN.slice();if(ZU.al)for(const q of ZU.al.sen)mt.push({X:q[0],Y:q[1]});if(ZU.dxf){const q=ZU.dxf.box,m=mt[0];if(!m||Math.hypot(m.X-ZU.dxf.mid[0],m.Y-ZU.dxf.mid[1])<5000)mt.push({X:q[0],Y:q[2]},{X:q[1],Y:q[3]})}for(const p of mt){a=Math.min(a,p.X);b=Math.max(b,p.X);c=Math.min(c,p.Y);d=Math.max(d,p.Y)}c0={X:(a+b)/2,Y:(c+d)/2};const h=H-20;sc=Math.min(Math.max(Math.min((W-150)/Math.max(d-c,1),(h-60)/Math.max(b-a,1)),.002),20)}
+ if(zen){let a=1e18,b=-1e18,c=1e18,d=-1e18;const mt=P?[...MIE(),P]:MIE();if(ZU.al)for(const q of ZU.al.sen)mt.push({X:q[0],Y:q[1]});if(ZU.dxf){const q=ZU.dxf.box,m=mt[0];if(!m||Math.hypot(m.X-ZU.dxf.mid[0],m.Y-ZU.dxf.mid[1])<5000)mt.push({X:q[0],Y:q[2]},{X:q[1],Y:q[3]})}for(const p of mt){a=Math.min(a,p.X);b=Math.max(b,p.X);c=Math.min(c,p.Y);d=Math.max(d,p.Y)}c0={X:(a+b)/2,Y:(c+d)/2};const h=H-20;sc=Math.min(Math.max(Math.min((W-150)/Math.max(d-c,1),(h-60)/Math.max(b-a,1)),.002),20)}
  V={X:c0.X,Y:c0.Y,c:Math.cos(th),s:Math.sin(th),x:W/2,y:kita||jiyu?H/2:H*.68};
  if(shashin&&P)shaKaku();zuShita();
  const sen=(a,b,c,w)=>{const p=e2(a[0],a[1]),q=e2(b[0],b[1]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.strokeStyle=c;cx.lineWidth=w;cx.stroke()};
@@ -794,20 +818,21 @@ function zuKaku(){
   for(let t=0;t<=NAGA;t+=KAN)sen(g(t,0),g(t,2),'#0b4fc4',t%10?1:2);
   for(const j of[0,2])sen(g(0,j),g(NAGA,j),'#fff',7),sen(g(0,j),g(NAGA,j),'#0b4fc4',4);sen(g(0,1),g(NAGA,1),'#fff',7);sen(g(0,1),g(NAGA,1),'#b83a00',4)}
  if(TEN.length){const s=selTen();if(s&&P)cx.setLineDash([8,6]),sen([P.X,P.Y],[s.X,s.Y],'#000',3),cx.setLineDash([]);
-  const mi=[];for(const p of TEN){const q=e2(p.X,p.Y);if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const m=p===s;mi.push([p,q[0],q[1],m?-1:P?tooi(p):mi.length]);cx.beginPath();cx.arc(q[0],q[1],m?11:p.t===null?7:5,0,7);cx.fillStyle=m?'#b83a00':p.rui==='足した点'&&!S.sumi.includes(p.id)?'#0a7d8c':S.sumi.includes(p.id)?'#0a6b38':p.t===null?'#7a1fa2':'#0b4fc4';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+  const mi=[];for(const p of MIE()){const q=e2(p.X,p.Y);if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const m=p===s;mi.push([p,q[0],q[1],m?-1:P?tooi(p):mi.length]);tenE(p,q[0],q[1],m)}
   /* 字は近い点から置き、重なる字は出さない（拡大か一覧で全部見える） */
-  const MONO=monosashi();mi.sort((a,b)=>a[3]-b[3]);const TOOKU=[];if(zen&&mi.length<=40)for(const R of[60,75,95,120,150,185])for(let i=0;i<24;i++)TOOKU.push([R*Math.cos(i*Math.PI/12),R*.8*Math.sin(i*Math.PI/12)]);const oki=[[0,0,52,54],[56,8,74+MONO*sc,38],[0,56,64,116],[W-64,0,W,180]],maru=mi.slice(0,300).map(q=>[q[1]-7,q[2]-7,q[1]+7,q[2]+7]);if(P){const q=e2(P.X,P.Y);oki.push([q[0]-14,q[1]-18,q[0]+14,q[1]+16])}
+  const MONO=monosashi();mi.sort((a,b)=>a[3]-b[3]);const TOOKU=[];if(zen&&mi.length<=40)for(const R of[60,75,95,120,150,185])for(let i=0;i<24;i++)TOOKU.push([R*Math.cos(i*Math.PI/12),R*.8*Math.sin(i*Math.PI/12)]);const oki=[[0,0,52,82],[56,24,74+MONO*sc,64],[0,82,90,146],[0,H-94,124,H],[W-68,0,W,jiyu||zentai?222:92]],maru=mi.slice(0,300).map(q=>[q[1]-7,q[2]-7,q[1]+7,q[2]+7]);if(P){const q=e2(P.X,P.Y);oki.push([q[0]-14,q[1]-18,q[0]+14,q[1]+16])}
   let n=0;cx.textBaseline='middle';cx.lineJoin='round';cx.textAlign='left';const kasa=(r,o)=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1];
-  const JI=[];mi.forEach(([p,x,y],me)=>{if(me>=300||n>=60)return;const a=p.mj,b=p.mi?'高さは後で':p.z===null?'高さなし':p.z.toFixed(3);cx.font='700 14px sans-serif';const w=Math.max(cx.measureText(a).width,cx.measureText(b).width);
-   for(const[dx,dy]of[[13,0],[-13-w,0],[-w/2,-27],[-w/2,27],[12,-26],[12,26],[-12-w,-26],[-12-w,26],[38,0],[-38-w,0],[34,-40],[34,40],[-34-w,-40],[-34-w,40],[-w/2,-54],[-w/2,54],...TOOKU.map(t=>[t[0]-w/2,t[1]])]){const r=[x+dx-1,y+dy-16,x+dx+w+1,y+dy+16];if(r[0]<0||r[2]>W||r[1]<0||r[3]>H-20||oki.some(o=>kasa(r,o))||maru.some((o,i)=>i!==me&&kasa(r,o)))continue;
+  const JI=[];mi.forEach(([p,x,y],me)=>{if(me>=300||n>=60)return;const a=p.mj,b=p.mi?'高さは後で':p.z===null?'':p.z.toFixed(3),tk=b?18:10;const ko=p===s;let oita=false;cx.font=(ko?'700 20px':'700 16px')+' sans-serif';const w=Math.max(cx.measureText(a).width,cx.measureText(b).width);
+   for(const[dx,dy]of[[13,0],[-13-w,0],[-w/2,-27],[-w/2,27],[12,-26],[12,26],[-12-w,-26],[-12-w,26],[38,0],[-38-w,0],[34,-40],[34,40],[-34-w,-40],[-34-w,40],[-w/2,-54],[-w/2,54],...TOOKU.map(t=>[t[0]-w/2,t[1]])].slice(0,!ko&&mi.length>40&&sc<2.5?4:999)){const r=[x+dx-1,y+dy-tk,x+dx+w+1,y+dy+tk];if(r[0]<0||r[2]>W||r[1]<0||r[3]>H-20||oki.some(o=>kasa(r,o))||!ko&&maru.some((o,i)=>i!==me&&kasa(r,o)))continue;
     oki.push(r);n++;const hx=Math.min(Math.max(x,r[0]),r[2]),hy=Math.min(Math.max(y,r[1]),r[3]);if(Math.hypot(hx-x,hy-y)>18){cx.beginPath();cx.moveTo(x,y);cx.lineTo(hx,hy);cx.strokeStyle='#0b2433';cx.lineWidth=1.2;cx.stroke()}
-    JI.push([a,b,x+dx,y+dy,p.z===null]);break}});
-  for(const[a,b,x,y,nz]of JI){cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(a,x,y-7);cx.strokeText(b,x,y+8);cx.fillStyle='#0b2433';cx.fillText(a,x,y-7);cx.fillStyle=nz?'#b00020':'#0b4fc4';cx.fillText(b,x,y+8)}
-  window.aruku.ji=n;window.aruku.mieru=mi.length;tx('nashi',mi.length>n?'字の無い点 '+(mi.length-n)+'（＋か一覧で見る）':'')}
+    JI.push([a,b,x+dx,y+dy,p.z===null,ko]);oita=true;break}if(ko&&!oita&&x>0&&x<W&&y>24&&y<H){n++;JI.push([a,b,Math.min(Math.max(x+14,4),W-w-4),Math.min(Math.max(y-32,50),H-44),p.z===null,ko])}});
+  for(const[a,b,x,y,nz,ko]of JI){cx.font=(ko?'700 20px':'700 16px')+' sans-serif';cx.lineWidth=ko?6:4;cx.strokeStyle='#fff';const ya=b?y-9:y;cx.strokeText(a,x,ya);if(b)cx.strokeText(b,x,y+9);cx.fillStyle=ko?'#b83a00':'#0b2433';cx.fillText(a,x,ya);cx.fillStyle=nz?'#b00020':'#0b4fc4';cx.fillText(b,x,y+9)}
+  window.aruku.ji=n;window.aruku.mieru=mi.length;tx('nashi',mi.length>n?'名を出していない点 '+(mi.length-n)+'（寄ると出る）':'')}
  if(P){const p=e2(P.X,P.Y);cx.save();cx.translate(p[0],p[1]);if(muki!==null){cx.rotate(muki*RAD-th);cx.beginPath();cx.moveTo(0,-20);cx.lineTo(13,14);cx.lineTo(0,6);cx.lineTo(-13,14);cx.closePath()}else{cx.beginPath();cx.arc(0,0,11,0,7)}cx.fillStyle='#0a6b38';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();cx.restore()}
+ if(jiyu&&selTen()){const t=selTen(),q=e2(t.X,t.Y);tenE(t,q[0],q[1],true)}
  /* 北のしるしと 10 m の物差し */
- cx.save();cx.translate(28,30);cx.beginPath();cx.arc(0,0,22,0,7);cx.fillStyle='#ffffffdd';cx.fill();cx.rotate(-th);cx.beginPath();cx.moveTo(0,-19);cx.lineTo(7,-3);cx.lineTo(-7,-3);cx.closePath();cx.fillStyle='#b00020';cx.fill();cx.fillStyle='#0b2433';cx.font='700 15px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('北',0,7);cx.restore();
- const b=monosashi();cx.fillStyle='#ffffffdd';cx.fillRect(56,10,b*sc+16,26);cx.fillStyle='#0b2433';cx.fillRect(64,30,b*sc,3);cx.font='700 14px sans-serif';cx.textBaseline='alphabetic';cx.fillText(b+' m',64,26)}
+ cx.save();cx.translate(28,54);cx.beginPath();cx.arc(0,0,22,0,7);cx.fillStyle='#ffffffdd';cx.fill();cx.rotate(-th);cx.beginPath();cx.moveTo(0,-19);cx.lineTo(7,-3);cx.lineTo(-7,-3);cx.closePath();cx.fillStyle='#b00020';cx.fill();cx.fillStyle='#0b2433';cx.font='700 16px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('北',0,7);cx.restore();
+ const b=monosashi();cx.fillStyle='#ffffffdd';cx.fillRect(56,34,b*sc+16,28);cx.fillStyle='#0b2433';cx.fillRect(64,56,b*sc,3);cx.font='700 16px sans-serif';cx.textBaseline='alphabetic';cx.fillText(b+' m',64,51)}
 
 /* ===== 図面（DXF）・線形・設計の面（LandXML）。端末の中だけで読む =====
    測点・左右・設計の高さ＝NavCore（Codex 版 a の計算をそのまま写した物）。DXF の読み＝9 月の版 core.js の parseDxf をそのまま写した物。 */
@@ -817,7 +842,7 @@ const TANI={m:1,cm:.01,mm:.001};
 function db(f,rw){return new Promise((ok,ng)=>{let q;try{q=indexedDB.open('aruku_zu',1)}catch(e){ng(e);return}q.onupgradeneeded=()=>q.result.createObjectStore('z');q.onerror=()=>ng(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('z',rw?'readwrite':'readonly'),r=f(t.objectStore('z'));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();ng(t.error)}}})}
 const zuOku=(k,v)=>db(s=>v===null?s.delete(KEY()+':'+k):s.put(v,KEY()+':'+k),true).catch(()=>{shitsu='図面を端末に残せません（次に開いた時は読み直す）'});
 async function zuModosu(){const key=KEY();if(zuKey===key)return;zuKey=key;ZU={dxf:null,al:null,tin:null};zuVer++;const z=S.zu||{};
- for(const k of['al','tin','dxf']){if(!z[k])continue;try{const t=await db(s=>s.get(key+':'+k));if(KEY()!==key)return;if(typeof t!=='string')continue;
+ for(const k of['al','tin','dxf']){if(!z[k])continue;try{let t=await db(s=>s.get(key+':'+k));if(typeof t!=='string'){t=await db(s=>s.get(key.replace('_v3','_v2')+':'+k));if(KEY()===key&&typeof t==='string')zuOku(k,t)}if(KEY()!==key)return;if(typeof t!=='string'){shitsu='前に読んだ図が端末に残っていません。もう一度読んでください';kaku();continue}
   if(k==='al')ZU.al=alTsukuru(t,z.al.na);else if(k==='tin')ZU.tin=tinTsukuru(t,z.tin.na);else{const r=dxfYomu(t);ZU.dxf=dxfTsukuru(r,z.dxf)}zuVer++;tenTsukuru();kaku()}catch(e){shitsu='残した図面が読めません：'+e.message}}}
 /* --- 線形と面 --- */
 function alTsukuru(t,na){const d=NavCore.parseAlignmentXml(t),p=[];for(const s of d.segments){const n=s.type.toLowerCase()==='line'?1:Math.min(200,Math.max(8,Math.ceil(s.length/2)));for(let i=p.length?1:0;i<=n;i++){const q=NavCore.alignmentPointAt(d,Math.min(s.stationStart+s.length*i/n,s.stationEnd));if(q.status==='OK')p.push([q.north,q.east])}}return{d,na,sen:p}}
@@ -854,10 +879,14 @@ function dxfTsukuru(raw,o){const k=TANI[o.unit]*o.bai,en=o.axis==='en',li=new Ma
  for(let j=0;j<N;j++){const b=bb(j);if((b[1]-b[0]+1)*(b[3]-b[2]+1)>64){nagai.push(j);continue}for(let u=b[0];u<=b[1];u++)for(let v=b[2];v<=b[3];v++)cnt[u*g+v+1]++}
  for(let j=0;j<g*g;j++)cnt[j+1]+=cnt[j];const ix=new Uint32Array(cnt[g*g]),po=cnt.slice(),na=new Uint8Array(N);for(const j of nagai)na[j]=1;
  for(let j=0;j<N;j++){if(na[j])continue;const b=bb(j);for(let u=b[0];u<=b[1];u++)for(let v=b[2];v<=b[3];v++)ix[po[u*g+v]++]=j}
- const kesu=new Set(o.kesu||[]);return{raw,o,N,a,sl,tx,kz,kt,g,x0,y0,cx_,cy_,cl,cnt,ix,nagai,in_:new Uint32Array(N),st:0,mi:raw.layers.map(n=>!kesu.has(n)),box:[qx[0],qx[2],qy[0],qy[2]],mid:[qx[1],qy[1]]}}
+ const nuri=[];for(const p of raw.paths){const q=p.pts,n=q.length;if(n>3&&soIro(p.layer)[1]==='#8a5a2b'&&Math.hypot(q[0].e-q[n-1].e,q[0].n-q[n-1].n)*k<.01)nuri.push([li.get(p.layer)||0,q.map(v=>[(en?v.n:v.e)*k,(en?v.e:v.n)*k])])}
+ const kesu=new Set(o.kesu||[]);return{nuri,iro:raw.layers.map(soIro),raw,o,N,a,sl,tx,kz,kt,g,x0,y0,cx_,cy_,cl,cnt,ix,nagai,in_:new Uint32Array(N),st:0,mi:raw.layers.map(n=>!kesu.has(n)),box:[qx[0],qx[2],qy[0],qy[2]],mid:[qx[1],qy[1]]}}
+/* 層の色：上から順に、名に字が在る物で決まる。[字, 色, 太さ, 重ねる順] */
+const SOIRO=[[/字|文字/,'#4a5a66',1,2],[/範囲/,'#d6006e',4,9],[/線形|中心/,'#0b4fc4',3.4,8],[/建物|家屋|庁/,'#8a5a2b',1.2,3],[/水路|排水|側溝|桝|ます|設備/,'#0089a8',1.5,5],[/木|植|樹|芝/,'#4c9a3f',1,2],[/道路|縁石|舗装/,'#1b1b1b',2.2,7],[/区画|白線|駐車/,'#c77700',1.1,4],[/補助/,'#cfd6da',.7,0],[/現況|地形|図/,'#b3bcc3',.9,1]],soIro=n=>SOIRO.find(q=>q[0].test(n))||[0,'#5d6b77',1.2,3];
 /* 見えている四角に掛かる線だけを渡す */
 function dxfMawaru(d,x1,x2,y1,y2,f){const s=++d.st,a=d.a,t=j=>{if(d.in_[j]===s)return;d.in_[j]=s;if(!d.mi[d.sl[j]])return;const p=j*4;if(Math.max(a[p],a[p+2])<x1||Math.min(a[p],a[p+2])>x2||Math.max(a[p+1],a[p+3])<y1||Math.min(a[p+1],a[p+3])>y2)return;f(p,j)};
  for(const j of d.nagai)t(j);for(let u=d.cl(x1,d.x0,d.cx_);u<=d.cl(x2,d.x0,d.cx_);u++)for(let v=d.cl(y1,d.y0,d.cy_);v<=d.cl(y2,d.y0,d.cy_);v++)for(let i=d.cnt[u*d.g+v];i<d.cnt[u*d.g+v+1];i++)t(d.ix[i])}
+function iroFuda(){const d=ZU.dxf;fuda('iro','<h2>色の見本</h2>'+(d?d.raw.layers.map((n,i)=>[n,d.iro[i],d.mi[i],d.kz[i]+d.kt[i]]).filter(x=>x[3]).sort((a,b)=>b[1][3]-a[1][3]).map(([n,I,m])=>'<p style="margin:3px 0"><span style="display:inline-block;width:52px;height:0;vertical-align:middle;border-top:'+Math.max(3,I[2]*2)+'px solid '+I[1]+'"></span>　'+esc(n.replace(/_/g,' '))+(m?'':'（隠している）')+'</p>').join(''):'')+S.kumi.map(g=>'<p style="margin:3px 0"><span style="display:inline-block;width:52px;text-align:center;font-size:24px;line-height:1;color:'+IRO[g.iro]+'">'+KATAJI[g.kata]+'</span>　'+esc(g.na)+'（点）</p>').join('')+'<p style="margin:3px 0"><span style="display:inline-block;width:52px;text-align:center;font-size:24px;line-height:1;color:#b83a00">●</span>　行き先（だいだい色で大きい印）</p><p style="margin:3px 0"><span style="display:inline-block;width:52px;text-align:center;font-size:24px;line-height:1;color:#0a6b38">◎</span>　測った点（緑の輪）</p><p style="margin:3px 0"><span style="display:inline-block;width:52px;text-align:center;font-size:24px;line-height:1;color:#0a6b38">▲</span>　自分。まわりの黄色い丸＝位置の誤差</p><div class="g2">'+(d?'<button class="k s" id="f2">層を出す・隠す</button>':'<i></i>')+'<button class="k o" id="f1">閉じる</button></div>');on('f1',toji);on('f2',souErabu)}
 /* 図の角と面の点への吸い付き */
 function kado(X,Y,r){let b=null,bd=r;const t=(x,y,na,z)=>{const d=Math.hypot(x-X,y-Y);if(d<bd){bd=d;b={X:x,Y:y,na}}};
  if(ZU.dxf){const a=ZU.dxf.a;dxfMawaru(ZU.dxf,X-r,X+r,Y-r,Y+r,p=>{t(a[p],a[p+1],'図の角');t(a[p+2],a[p+3],'図の角')})}
@@ -867,12 +896,14 @@ let ura=null,uv=null,yubi=false;
 function zuShita(){const d=ZU.dxf,T=ZU.tin;if(d||T){const R=Math.hypot(W,H)/2,m=gyaku(W/2,H/2),ra=uv?sc/uv.sc:0,ok=uv&&uv.ver===zuVer&&uv.R===R&&uv.D===D&&(yubi?ra>.4&&ra<2.5:Math.abs(ra-1)<1e-9)&&(yubi||Math.hypot(m[0]-uv.X,m[1]-uv.Y)*sc<R*.4);if(!ok)uraKaku(m,R);
   const p=e2(uv.X,uv.Y),z=uv.side*sc/uv.sc;cx.save();cx.translate(p[0],p[1]);cx.rotate(-Math.atan2(V.s,V.c));cx.drawImage(ura,-z/2,-z/2,z,z);cx.restore()}
  if(ZU.al){const L=ZU.al.sen;cx.beginPath();L.forEach((q,i)=>{const p=e2(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.strokeStyle='#fff';cx.lineWidth=7;cx.stroke();cx.strokeStyle='#b83a00';cx.lineWidth=4;cx.stroke();
-  const a=ZU.al.d,k=a.stationInterval||20;if(k*sc>=26&&(a.stationEnd-a.staStart)/k<2000){cx.font='700 14px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.lineJoin='round';for(let s=a.staStart;s<=a.stationEnd+1e-6;s+=k){const q=NavCore.alignmentPointAt(a,Math.min(s,a.stationEnd));if(q.status!=='OK')continue;const p=e2(q.north,q.east);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;cx.beginPath();cx.arc(p[0],p[1],4,0,7);cx.fillStyle='#b83a00';cx.fill();const n=sokNaA(a,s);cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(n,p[0]+8,p[1]);cx.fillText(n,p[0]+8,p[1])}}}}
+  const a=ZU.al.d,k=a.stationInterval||20;if(k*sc>=26&&(a.stationEnd-a.staStart)/k<2000){cx.font='700 16px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.lineJoin='round';for(let s=a.staStart;s<=a.stationEnd+1e-6;s+=k){const q=NavCore.alignmentPointAt(a,Math.min(s,a.stationEnd));if(q.status!=='OK')continue;const p=e2(q.north,q.east);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;cx.beginPath();cx.arc(p[0],p[1],4,0,7);cx.fillStyle='#b83a00';cx.fill();const n=sokNaA(a,s);cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(n,p[0]+8,p[1]);cx.fillText(n,p[0]+8,p[1])}}}}
 function uraKaku(m,R){const t0=performance.now(),side=Math.min(Math.ceil(R*2*1.45),1700),px=Math.round(side*D);if(!ura)ura=document.createElement('canvas');if(ura.width!==px){ura.width=ura.height=px}const g=ura.getContext('2d');uv={X:m[0],Y:m[1],sc,ver:zuVer,side,R,D};
  g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,side,side);const h=side/2/sc,x=Y=>side/2+(Y-uv.Y)*sc,y=X=>side/2-(X-uv.X)*sc,x1=uv.X-h,x2=uv.X+h,y1=uv.Y-h,y2=uv.Y+h;
  if(ZU.tin){g.beginPath();for(const f of ZU.tin.d.faces){const[a,b,c]=f.vertices;if(Math.max(a.north,b.north,c.north)<x1||Math.min(a.north,b.north,c.north)>x2||Math.max(a.east,b.east,c.east)<y1||Math.min(a.east,b.east,c.east)>y2)continue;g.moveTo(x(a.east),y(a.north));g.lineTo(x(b.east),y(b.north));g.lineTo(x(c.east),y(c.north));g.closePath()}g.fillStyle='#4dabf722';g.fill();g.strokeStyle='#1c7ed688';g.lineWidth=1;g.stroke()}
- let n=0;const d=ZU.dxf;if(d){const a=d.a,mi=.6/sc;g.beginPath();dxfMawaru(d,x1,x2,y1,y2,p=>{if(Math.abs(a[p]-a[p+2])<mi&&Math.abs(a[p+1]-a[p+3])<mi)return;g.moveTo(x(a[p+1]),y(a[p]));g.lineTo(x(a[p+3]),y(a[p+2]));if(++n%4000===0){g.strokeStyle='#33434f';g.lineWidth=1.2;g.stroke();g.beginPath()}});g.strokeStyle='#33434f';g.lineWidth=1.2;g.stroke();
-  let k=0;g.fillStyle='#33434f';for(const t of d.tx){if(k>=250)break;const s=t.h*sc;if(s<8||s>120||!d.mi[t.l]||t.X<x1||t.X>x2||t.Y<y1||t.Y>y2)continue;g.font='700 '+s.toFixed(1)+'px sans-serif';g.fillText(t.s.slice(0,60),x(t.Y),y(t.X));k++}}
+ let n=0;const d=ZU.dxf;if(d){const tooi_=sc<3,a=d.a,mi=.6/sc,L=new Map();dxfMawaru(d,x1,x2,y1,y2,(p,j)=>{if(Math.abs(a[p]-a[p+2])<mi&&Math.abs(a[p+1]-a[p+3])<mi)return;const l=d.sl[j];let q=L.get(l);if(!q)L.set(l,q=[]);q.push(p);n++});
+  g.fillStyle='#f3e6d2';for(const[l,q]of d.nuri){if(!d.mi[l]||q[0][0]<x1-200||q[0][0]>x2+200||q[0][1]<y1-200||q[0][1]>y2+200)continue;g.beginPath();q.forEach((v,i)=>i?g.lineTo(x(v[1]),y(v[0])):g.moveTo(x(v[1]),y(v[0])));g.fill()}
+  g.lineCap='round';for(const[l,q]of[...L].sort((a,b)=>d.iro[a[0]][3]-d.iro[b[0]][3])){const I=d.iro[l];g.strokeStyle=I[1];g.lineWidth=I[2]>=3?I[2]*(tooi_?.75:1):I[2]*(tooi_?.55:1);for(let i=0;i<q.length;i+=4000){g.beginPath();for(const p of q.slice(i,i+4000)){g.moveTo(x(a[p+1]),y(a[p]));g.lineTo(x(a[p+3]),y(a[p+2]))}g.stroke()}}
+  let k=0;const jb=[];g.fillStyle='#4a5a66';for(const t of d.tx){if(k>=250)break;const s=t.h*sc;if(s<16||s>120||!d.mi[t.l]||t.X<x1||t.X>x2||t.Y<y1||t.Y>y2)continue;g.font='700 '+s.toFixed(1)+'px sans-serif';const ts=t.s.slice(0,60),tx_=x(t.Y),ty=y(t.X),b=[tx_-2,ty-s,tx_+g.measureText(ts).width+2,ty+s*.3];if(jb.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;jb.push(b);g.fillText(ts,tx_,ty);k++}window.aruku.zuJi=jb}
  window.aruku.sen=n;window.aruku.uraMs=performance.now()-t0;window.aruku.uraN=(window.aruku.uraN||0)+1}
 /* --- 指：1 本でさっと押す＝行き先／1 本でずらす＝地図が動く／2 本＝拡大。ずらした時と 2 本の時は行き先を替えない --- */
 const gyaku=(x,y)=>{const r=(x-V.x)/sc,f=(V.y-y)/sc;return[V.X+f*V.c-r*V.s,V.Y+f*V.s+r*V.c]};
@@ -889,11 +920,11 @@ function zurasu(dx,dy){const t=jiyu.th,r=-dx/ppm,u=dy/ppm;jiyu.X+=u*Math.cos(t)-
 function yubiOwari(e,yame){if(!yb.has(e.pointerId))return;const p=basho(e);yb.delete(e.pointerId);if(te)te.hiraki=null;if(yb.size)return;const t=te;te=null;yubi=false;kaku();if(!yame&&t&&!t.ugoki&&!t.futa&&Math.hypot(p[0]-t.x,p[1]-t.y)<10)try{osu(p[0],p[1])}catch(x){shippai(x.message)}}
 cv.addEventListener('pointerup',e=>yubiOwari(e,false));cv.addEventListener('pointercancel',e=>yubiOwari(e,true));
 /* --- 図面を押す → そこが行き先 --- */
-function osu(x,y){if(!V||fudaNa==='muki')return;let m=null,d=24;for(const p of TEN){if(p.id==='o')continue;const q=e2(p.X,p.Y),k=Math.hypot(q[0]-x,q[1]-y);if(k<d){d=k;m=p}}
- if(m){iku(m.id);if(mode)m.t!==null?suFuda(m.t,m.j):osuFuda(m.id);return}
+function osu(x,y){if(!V||fudaNa==='muki')return;let m=null,d=24;for(const p of MIE()){if(p.id==='o')continue;const q=e2(p.X,p.Y),k=Math.hypot(q[0]-x,q[1]-y);if(k<d){d=k;m=p}}
+ if(m){iku(m.id);if(fudaNa)toji();return}
  const w=gyaku(x,y),k=sc>=2?kado(w[0],w[1],12/sc):null;S.osu={X:k?k.X:w[0],Y:k?k.Y:w[1],moto:k?k.na:'',nama:[w[0],w[1]],sai:1/sc};tenTsukuru();iku('o');if(mode)osuFuda('o')}
 function osuFuda(id){const p=TEN.find(q=>q.id===id);if(!p){toji();return}const r=shirabe(p.X,p.Y),o=id==='o'?S.osu:null,z=p.z!==null?p.z.toFixed(3)+' m':(p.rui==='SIMA'?'高さなし':r.zNashi);
- fuda('osu','<h2>'+esc(p.na)+' へ</h2><table><tr><td>X（北）　Y（東）</td><td>'+kn(p.X,3)+'　'+kn(p.Y,3)+'</td></tr><tr><td>測点</td><td>'+esc(r.sok||r.sokNashi)+'</td></tr><tr><td>左右の離れ</td><td>'+(r.hana===null?'―':hanaNa(r.hana))+'</td></tr><tr><td>設計の高さ</td><td id="oz">'+esc(z)+'</td></tr></table><p class="sm">元：'+esc((r.sokMoto?'測点＝'+r.sokMoto:'測点＝資料なし')+'／高さ＝'+(p.z===null?'資料なし':p.zMoto))+(o?'。'+(o.moto?o.moto+'に吸い付いた。':'')+'押せる細かさ 1 画素＝'+nagasa(o.sai)+'（拡大すると細かくなる）':'')+'</p>'+
+ fuda('osu','<h2>'+esc(p.na)+' へ</h2><table><tr><td>X（北）　Y（東）</td><td>'+kn(p.X,3)+'　'+kn(p.Y,3)+'</td></tr><tr><td>測点</td><td>'+esc(r.sok||r.sokNashi)+'</td></tr><tr><td>左右の離れ</td><td>'+(r.hana===null?'―':hanaNa(r.hana))+'</td></tr>'+(p.z===null&&p.rui==='SIMA'?'':'<tr><td>設計の高さ</td><td id="oz">'+esc(z)+'</td></tr>')+'</table><p class="sm">元：'+esc((r.sokMoto?'測点＝'+r.sokMoto:'測点＝資料なし')+'／高さ＝'+(p.z===null?'資料なし':p.zMoto))+(o?'。'+(o.moto?o.moto+'に吸い付いた。':'')+'押せる細かさ 1 画素＝'+nagasa(o.sai)+'（拡大すると細かくなる）':'')+'</p>'+(p.g?'<p class="sm">組＝'+esc(p.g.na)+'</p>':'')+
  (o?'<input id="on" type="text" autocomplete="off" maxlength="24" style="font-size:20px" value="足した点'+(S.tasuN+1)+'"><div class="g2"><button class="k" id="u1">足した点に残す</button>'+(o.moto?'<button class="k s" id="u2">吸い付かず、押した所そのもの</button>':'<button class="k s" id="u4">行き先をやめる</button>')+'</div>':p.rui==='足した点'?'<button class="k r w" id="u5">この足した点を消す</button>':'')+'<button class="k o w" id="u3">閉じて、ここへ歩く</button>');
  on('u1',()=>{const na=$('on').value.replace(/[,\r\n\t"]/g,' ').trim()||'足した点'+(S.tasuN+1);S.tasuN++;S.tasu.push({k:S.tasuN,na,X:p.X,Y:p.Y,z:p.z,zMoto:p.zMoto||''});S.osu=null;S.sel='t:'+S.tasuN;chaku=null;tenTsukuru();hozon();osuFuda(S.sel)});
  on('u2',()=>{S.osu={...o,X:o.nama[0],Y:o.nama[1],moto:''};tenTsukuru();iku('o');osuFuda('o')});on('u4',()=>{S.osu=null;S.sel=null;chaku=null;tenTsukuru();hozon();toji()});
@@ -909,22 +940,25 @@ function kakidasu(){const L=S.tasu;if(!L.length)return;const t=simaKaku(L),b=cp9
 /* --- ファイルを読む入口は 1 つ（中身を見て振り分ける） --- */
 function jiHodoku(buf){const b=new Uint8Array(buf);try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('shift_jis').decode(b)}}
 const matsu=()=>new Promise(r=>setTimeout(r,30));
+const yasashii=m=>String(m).replace(/実構造未確認のため未対応です/g,'この形の線は、まだ読めません');
 async function fairuYomu(fs){const ke=[];let dx=null,si=null;
  for(const f of fs){const sm=/\.sim$/i.test(f.name),dm=s=>{if(sm&&fs.length===1)si=[{err:s},f.name];else ke.push([f.name,s])};try{if(sm&&f.size>5e6){dm('ファイルが大きすぎます（5 MB まで）');continue}if(f.size>6e7){ke.push([f.name,'大きすぎます（60 MB まで）']);continue}
   if(f.size>5e5){fuda('yomu','<h2>読んでいます…</h2><p id="yn"></p>');tx('yn',f.name+'　'+(f.size/1e6).toFixed(1)+' MB');await matsu()}
   const buf=await f.arrayBuffer(),t0=performance.now(),at=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(4000,buf.byteLength)));
   if(/^AC10\d\d/.test(at))throw Error('DWG は読めません。DXF（文字の形）で出し直してください');if(/^AutoCAD Binary DXF/.test(at))throw Error('DXF の 2 進の形は読めません。文字の形（ASCII）で出し直してください');if(/^\s*ISO-10303/.test(at))throw Error('SFC・P21 は読めません。DXF で出し直してください');
   if(/<LandXML\b|TSFormControlData|<RoadGmxml/i.test(at)||/^\s*(\uFEFF|ï»¿)?<\?xml/.test(at)){const t=jiHodoku(buf);let n=0;S.zu=S.zu||{};const er=[];
-   if(/<(?:[\w-]+:)?Alignment\b/i.test(t))try{ZU.al=alTsukuru(t,f.name);S.zu.al={na:f.name};zuOku('al',t);n++;ke.push([f.name,null,'線形 '+(ZU.al.d.name)+'　長さ '+(ZU.al.d.stationEnd-ZU.al.d.staStart).toFixed(3)+' m'])}catch(e){er.push('線形：'+e.message)}
+   if(/<(?:[\w-]+:)?Alignment\b/i.test(t))try{ZU.al=alTsukuru(t,f.name);S.zu.al={na:f.name};zuOku('al',t);n++;ke.push([f.name,null,'線形 '+(ZU.al.d.name)+'　長さ '+(ZU.al.d.stationEnd-ZU.al.d.staStart).toFixed(3)+' m'])}catch(e){er.push('線形：'+yasashii(e.message))}
    if(/<Surface\b/i.test(t))try{const T=tinTsukuru(t,f.name);ZU.tin=T;S.zu.tin={na:f.name};zuOku('tin',t);n++;const c=/^\s*(\d+)/.exec(T.d.meta.coordinateSystem||'');ke.push([f.name,null,'設計の面 '+T.d.meta.surfaceName+'　点 '+T.d.points.size+'・三角 '+T.d.faces.length+(T.d.errors.length?'・読めなかった物 '+T.d.errors.length:'')+(c&&+c[1]!==2?'　★第'+c[1]+'系と書いて在ります（ここは第2系）':'')])}catch(e){er.push('面：'+e.message)}
    zuVer++;for(const e of er)ke.push([f.name,e]);if(!n&&!er.length)ke.push([f.name,'線形も面も入っていません'])}
   else if(/(^|\n)\s*SECTION\s*(\r?\n)/.test(at)||/\.dxf$/i.test(f.name)){const t=jiHodoku(buf),r=dxfYomu(t);dx={na:f.name,t,r,ms:performance.now()-t0}}
+  else if(/^\s*(ï»¿)?\{/.test(at)){let o;try{o=JSON.parse(jiHodoku(buf).replace(/^\uFEFF/,''))}catch(e){throw Error('まとめのファイルが途中で切れているか、壊れています')}if(!o.arukuMatome)throw Error('このアプリのまとめではありません');const r=matomeYomu(o);tenTsukuru();hozon();nokoruTanomu();if(fs.length===1){matomeFuda(r,f.name);return}ke.push([f.name,null,r.ke.join('／')])}
+  else if(/\t/.test(at.split(/[\r\n]/)[0])&&/据える点/.test(jiHodoku(buf).split(/[\r\n]/)[0])){const g=junYomu(jiHodoku(buf));junIre(f.name.replace(/\.\w+$/,''),g);ke.push([f.name,null,'測る順 '+junKazu(g)+' 点（'+g.map(x=>x.su+' '+x.ten.length).join('・')+'）'])}
   else{const r=f.size>5e6?{err:'ファイルが大きすぎます（5 MB まで）'}:simaYomu(buf);si=[r,f.name];if(fs.length>1){if(r.err||!r.ten.length)ke.push([f.name,r.err||'A01 の行（点）が 1 つもありません']);else ke.push([f.name,null,'SIMA '+r.ten.length+' 点'])}}
  }catch(e){dm((sm?'ファイルが読めません：':'')+e.message)}}
  tenTsukuru();hozon();if(si&&(fs.length===1||(!si[0].err&&si[0].ten.length))){simaKekka(si[0],si[1]);if(fs.length===1)return}
- const h=ke.map(k=>'<p class="'+(k[1]?'ak':'')+'">'+esc(k[0])+'：'+esc(k[1]?'読めませんでした。'+k[1]:k[2])+'</p>').join('');
+ const h=ke.map(k=>'<p class="'+(k[1]?'ak':'')+'">'+esc(k[0])+'：'+esc(k[1]?'これは読めませんでした。前の点と図は消していません。'+k[1]:k[2])+'</p>').join('');
  if(dx){dxfErabu(dx,h);return}
- fuda('yomi','<h2>読んだ物</h2>'+h+'<button class="k o w" id="f1">地図を見る</button>');on('f1',()=>{zentai=true;jiyu=null;zenJi();toji()});kaku()}
+ fuda('yomi','<h2>読んだ物</h2>'+h+'<button class="k o w" id="f1">地図を見る</button>');on('f1',()=>{if(!mode){honto();return}zentai=true;jiyu=null;zenJi();toji()});kaku()}
 /* 向き・単位・縮尺は、読んだ時に 1 回だけ見せる */
 function dxfErabu(dx,mae){const r=dx.r,o=dx.o||{axis:'en',unit:{4:'mm',5:'cm',6:'m'}[r.ins]||'m',bai:1};const moto=()=>P?[P.X,P.Y,'今いる所']:TEN.length?[TEN[0].X,TEN[0].Y,'登録した点']:ZU.al?[...ZU.al.sen[0],'線形の始め']:null;
  const xs=[],ys=[];for(const p of r.paths)if(xs.length<50000){xs.push(p.pts[0].e);ys.push(p.pts[0].n)}const md=a=>a.slice().sort((a,b)=>a-b)[a.length>>1],mx=md(xs),my=md(ys),mid=q=>{const k=TANI[q.unit]*q.bai;return q.axis==='en'?[my*k,mx*k]:[mx*k,my*k]},b=moto(),to=q=>{const m=mid(q);return b?Math.hypot(m[0]-b[0],m[1]-b[1]):null};
@@ -941,6 +975,78 @@ function souErabu(){const d=ZU.dxf;if(!d){toji();return}const L=d.raw.layers.map
  const ka=()=>{S.zu.dxf.kesu=d.raw.layers.filter((n,i)=>!d.mi[i]);zuVer++;hozon();kei();kaku()},mo=b=>{const m=d.mi[+b.dataset.l];b.classList.toggle('o',m);b.querySelector('span').textContent=m?'☑':'☐'},B=[...$('fuda').querySelectorAll('.ten')];
  for(const b of B)b.onclick=()=>{const i=+b.dataset.l;d.mi[i]=!d.mi[i];mo(b);ka()};const z=v=>{d.mi.fill(v);B.forEach(mo);ka()};on('l1',()=>z(true));on('l2',()=>z(false));on('l3',toji);on('l4',()=>dxfErabu({na:d.o.na,r:d.raw,t:null,ato:true,o:{axis:d.o.axis,unit:d.o.unit,bai:d.o.bai},kesu:S.zu.dxf.kesu}))}
 
+/* ===== 点の組・測る順・測った印・まとめた 1 つのファイル（v0.3） ===== */
+const IRO=['#7a1fa2','#0b4fc4','#0a6b38','#b00020','#7a4a00','#006470'],KATAJI=['●','▲','■','◆','★','✚'];
+const mmR=v=>Math.round(v*1000),kagi=(n,X,Y)=>n+'|'+mmR(X)+'|'+mmR(Y);
+/* 距離の字：位置の誤差に合わせて粗くする。±1 m より大きい＝約・1 m 単位／±10 cm〜1 m＝約・10 cm 単位／±10 cm まで＝小数 2 桁 */
+const kyo=(d,a=P?P.acc:null)=>a!==null&&!arai&&a<=.1?(d<.995?Math.round(d*100)+' cm':d<1000?d.toFixed(2)+' m':(d/1000).toFixed(2)+' km'):a!==null&&!arai&&a<=1?(d<1000?'約 '+d.toFixed(1)+' m':'約 '+(d/1000).toFixed(1)+' km'):d<1000?'約 '+(arai||a!==null&&a>10?Math.round(d/10)*10:Math.round(d))+' m':'約 '+(d/1000).toFixed(1)+' km';
+function kataE(x,y,r,k){cx.beginPath();if(!k){cx.arc(x,y,r,0,7);return}const P_=k===1?[[0,-1.15],[1.1,.85],[-1.1,.85]]:k===2?[[-.9,-.9],[.9,-.9],[.9,.9],[-.9,.9]]:k===3?[[0,-1.25],[1.1,0],[0,1.25],[-1.1,0]]:k===4?[...Array(10)].map((q,i)=>{const a=(i*36-90)*RAD,s=i%2?.55:1.3;return[s*Math.cos(a),s*Math.sin(a)]}):[[-.4,-1.15],[.4,-1.15],[.4,-.4],[1.15,-.4],[1.15,.4],[.4,.4],[.4,1.15],[-.4,1.15],[-.4,.4],[-1.15,.4],[-1.15,-.4],[-.4,-.4]];P_.forEach((q,i)=>i?cx.lineTo(x+q[0]*r,y+q[1]*r):cx.moveTo(x+q[0]*r,y+q[1]*r));cx.closePath()}
+function tenE(p,x,y,m){const o=S.oeta[p.kagi],r=m?12:p.t===null?(sc<3?5:8):5;kataE(x,y,r,p.g?p.g.kata:0);cx.fillStyle=m?'#b83a00':p.g?IRO[p.g.iro]:p.rui==='足した点'?'#0a7d8c':p.rui==='測る順'?'#3b4a54':S.sumi.includes(p.id)?'#0a6b38':'#0b4fc4';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke();
+ if(o){cx.beginPath();cx.arc(x,y,r+5,0,7);cx.strokeStyle='#0a6b38';cx.lineWidth=4;cx.stroke();cx.beginPath();cx.moveTo(x-r*.55,y);cx.lineTo(x-r*.1,y+r*.45);cx.lineTo(x+r*.6,y-r*.45);cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke()}}
+/* --- 組 --- */
+const kumiId=(g,i)=>(g.k===1?'s:':'s'+g.k+':')+i;
+/* 足す：名も座標も同じ点は重ねない。名が同じで座標か高さが違う点は、両方を残して知らせる */
+function kumiTasu(na,ten,o){const a=new Map(),nm=new Map(),ire=[],chi=[],ji=new Map();let ka=0;
+ for(const g of S.kumi)for(const q of g.ten){const k=kagi(q[0],q[1],q[2]);if(!a.has(k))a.set(k,[]);a.get(k).push([g,q]);if(!nm.has(q[0]))nm.set(q[0],[]);nm.get(q[0]).push([g,q])}
+ for(const q of ten){const k=kagi(q[0],q[1],q[2]),h=a.get(k),j=ji.get(q[0])||[];if(h&&h.some(e=>e[1][3]===q[3]||q[3]===null)||j.some(e=>kagi(e[0],e[1],e[2])===k&&e[3]===q[3])){ka++;continue}
+  const e=(nm.get(q[0])||[])[0],mae=e?e[1]:j[0];if(mae)chi.push({na:q[0],kumi:e?e[0].na:'同じファイル',d:Math.hypot(mae[1]-q[1],mae[2]-q[2]),dz:mae[3]!==null&&q[3]!==null?q[3]-mae[3]:null});
+  ji.set(q[0],[...j,q]);ire.push(q)}
+ let g=null;if(ire.length){g={k:++S.kumiN,na,ten:ire,iro:0,kata:0,dasu:true};const tk=S.kumi.map(x=>x.iro),n=[0,1,2,3,4,5].find(i=>!tk.includes(i));g.iro=g.kata=o&&o.iro!==undefined?o.iro:n===undefined?(g.k-1)%6:n;if(n===undefined)g.kata=(g.kata+Math.floor((g.k-1)/6))%6;S.kumi.push(g)}
+ return{g,ireta:ire.length,kasane:ka,chi,mae:S.kumi.find(x=>x!==g&&x.na===na)||null}}
+const chiJi=L=>!L.length?'':'<p class="ak">★同じ名で、座標か高さが違う点 '+L.length+'。両方を出しています：'+L.slice(0,8).map(c=>esc(c.na)+'（'+esc(c.kumi)+' と 平面 '+c.d.toFixed(3)+' m'+(c.dz===null?'':'・高さ '+(c.dz>=0?'+':'')+c.dz.toFixed(3)+' m')+'）').join('、')+(L.length>8?' ほか':'')+'</p>';
+function kumiKesu(k){S.kumi=S.kumi.filter(g=>g.k!==k);if(!S.kumi.length)S.kumiN=0;S.sel=null;chaku=null;tenTsukuru();hozon()}
+function kumiFuda(){const G=S.kumi,d=ZU.dxf;fuda('kumi','<h2>点の組・図・測る順</h2>'+(G.length?'':'<p>点の組は、まだありません。</p>')+G.map(g=>`<div class="kg"><p><span style="color:${IRO[g.iro]};font-size:26px">${KATAJI[g.kata]}</span> ${esc(g.na)}　${g.ten.length} 点${g.dasu?'':'（隠している）'}</p><div class="g2"><button class="k ${g.dasu?'s':'o'}" data-d="${g.k}">${g.dasu?'隠す':'出す'}</button><button class="k s" data-x="${g.k}">この組を消す</button></div></div>`).join('')+
+ (JL.length?`<div class="kg"><p>測る順　${esc(S.jun.na)}　${JL.length} 点</p><div class="g2"><button class="k o" id="g1">順の一覧</button><button class="k s" id="g2">測る順を外す</button></div></div>`:'')+(d?`<div class="kg"><p>図　${esc(d.o.na)}　線 ${d.N.toLocaleString()}</p><button class="k w s" id="g3">図の層をえらぶ</button></div>`:'')+'<button class="k w" id="f2">図面・点を足す（SIMA・DXF・XML・まとめ）</button><button class="k h w" id="f1">閉じる</button>');
+ for(const b of $('fuda').querySelectorAll('[data-d]'))b.onclick=()=>{const g=S.kumi.find(x=>x.k===+b.dataset.d);g.dasu=!g.dasu;tenTsukuru();hozon();const y=$('fuda').scrollTop;kumiFuda();$('fuda').scrollTop=y;kaku()};
+ for(const b of $('fuda').querySelectorAll('[data-x]'))b.onclick=()=>{const g=S.kumi.find(x=>x.k===+b.dataset.x);fuda('kumikesu','<h2>この組を消しますか</h2><p id="kn"></p><p>測った印は残ります。点は、ファイルをもう一度読めば戻ります。</p><div class="g2"><button class="k r w" id="f1">消す</button><button class="k s w" id="f2">やめる</button></div>');tx('kn',g.na+'　'+g.ten.length+' 点');on('f1',()=>{kumiKesu(g.k);kumiFuda();kaku()});on('f2',kumiFuda)};
+ on('g1',()=>junFuda());on('g2',()=>{S.jun=null;S.junI=0;tenTsukuru();if(!selTen())S.sel=null;hozon();kumiFuda();kaku()});on('g3',souErabu);on('f2',fairuErabu);on('f1',toji)}
+/* --- 測る順 --- */
+let JL=[];
+const oetaKa=q=>!!S.oeta[q.kagi];
+function junNarabe(){JL=[];if(!S.jun)return;const id=new Map();for(const p of TEN)if(p.g&&!id.has(p.kagi))id.set(p.kagi,p.id);let i=0;for(const g of S.jun.gun)g.ten.forEach((q,n)=>{const k=kagi(q[0],q[1],q[2]);let d=id.get(k);if(!d){d='j:'+i;TEN.push({id:d,t:null,j:null,na:q[0],rui:'測る順',zMoto:'',mj:q[0],sok:sokuten(q[0]),z:null,X:q[1],Y:q[2],kagi:k})}JL.push({i,su:g.su,n:n+1,m:g.ten.length,na:q[0],kagi:k,id:d});i++});if(!(S.junI>=0&&S.junI<JL.length))S.junI=0}
+/* 今の次：順どおりに先のまだの点。先に無ければ、飛ばした点へ戻る。全部済みなら −1 */
+function junTsugi(i){for(let k=i+1;k<JL.length;k++)if(!oetaKa(JL[k]))return k;for(let k=0;k<i;k++)if(!oetaKa(JL[k]))return k;return-1}
+function junIku(i,hajime_){const m=JL[S.junI];jiyu=null;zentai=false;zenJi();iku(JL[i].id);S.junI=i;hozon();toji();if(hajime_||m.su!==JL[i].su)sueFuda(i)}
+function sueFuda(i){const q=JL[i],G=JL.filter(x=>x.su===q.su),mi=G.filter(x=>!oetaKa(x)).length,s=TEN.find(p=>p.na===q.su&&p.g);fuda('sue','<h2 id="su1"></h2><p id="su2"></p><div class="g2">'+(s?'<button class="k w" id="f2">据える点へ案内</button>':'')+'<button class="k o w" id="f1">点へ行く</button></div>');tx('su1','据える点　'+q.su);tx('su2',G.length+' 点（まだ '+mi+'）　始めは '+q.na);tx('f1',q.na+' へ行く');on('f1',toji);on('f2',()=>{const j=S.junI;iku(s.id);S.junI=j;hozon();toji()})}
+let junMi=false;
+function junFuda(){if(!JL.length){kumiFuda();return}const so=JL.filter(oetaKa).length;let h='<h2>測る順　測った '+so+'／'+JL.length+'</h2><div class="g2" style="margin:0 0 8px"><button class="k s" id="f3">'+(junMi?'全部の点を見る':'まだの点だけ見る（'+(JL.length-so)+'）')+'</button><button class="k h" id="f1">閉じる</button></div>',su='';
+ for(const q of JL){const o=oetaKa(q);if(junMi&&o)continue;if(q.su!==su){su=q.su;const G=JL.filter(x=>x.su===su);h+=`<h3 class="sue">据える点　${esc(su)}　${G.filter(oetaKa).length}／${G.length}</h3>`}h+=`<button class="ten jt ${q.i===S.junI?'o':''}" data-i="${q.i}"><b>${o?'✓ ':''}${q.n}　${esc(q.na)}</b><i>${o?'測った':'まだ'}</i></button>`}
+ fuda('jun',h+(junMi&&so===JL.length?'<p>全部 測りました。</p>':'')+'<button class="k s w" id="f4">今の点の座標など</button>');for(const b of $('fuda').querySelectorAll('.jt'))b.onclick=()=>junIku(+b.dataset.i);on('f3',()=>{junMi=!junMi;junFuda()});on('f1',toji);on('f4',konoTen);const c=$('fuda').querySelector('.jt.o');if(c&&c.offsetTop>300)$('fuda').scrollTop=c.offsetTop-160}
+function konoTen(){const t=selTen();if(!t){toji();return}t.t!==null?suFuda(t.t,t.j):osuFuda(t.id)}
+function hakatta(){const t=selTen();if(!t||t.id==='o')return;if(S.oeta[t.kagi]){fuda('modosu','<h2>測った印を消しますか</h2><p id="kn"></p><div class="g2"><button class="k r w" id="f1">印を消す</button><button class="k s w" id="f2">そのまま</button></div>');tx('kn',t.na);on('f1',()=>{delete S.oeta[t.kagi];hozon();toji()});on('f2',toji);return}S.oeta[t.kagi]=Date.now();hozon();try{if(navigator.vibrate)navigator.vibrate(80)}catch(e){}kaku()}
+function tsugiOsu(){if(!JL.length){const n=tsugiTen();if(n)iku(n.id);else{S.sumi=[];const m=tsugiTen();if(m)iku(m.id)}return}
+ const t=selTen(),ji=t?JL.findIndex(q=>q.id===t.id):-1;if(!t){const k=oetaKa(JL[S.junI])?junTsugi(S.junI):S.junI;if(k>=0)junIku(k,true);else junFuda();return}if(ji<0){junIku(S.junI);return}const n=junTsugi(ji);if(n<0)junFuda();else junIku(n)}
+function shimoKaku(r){const t=r.ten,o=t&&S.oeta[t.kagi],J=JL.length,ji=t&&J?JL.findIndex(q=>q.id===t.id):-1,so=J?JL.filter(oetaKa).length:0;
+ tx('in0',t&&t.g?KATAJI[t.g.kata]:'');const c=t&&t.g?IRO[t.g.iro]:'';if($('in0').style.color!==c)$('in0').style.color=c;
+ tx('in1',t?(o?'✓ ':'')+t.na+'　'+(t.g?t.g.na:t.id==='o'?'':t.rui):J?'測る順　'+J+' 点':TEN.length||ZU.dxf||ZU.al||ZU.tin?'点か図を押すと、そこへ案内':'点も図も、まだありません');
+ tx('in2',J?(ji>=0?'今 '+(ji+1)+'／'+J+'（'+JL[ji].su+' の '+JL[ji].n+'／'+JL[ji].m+'）':t?'順の外の点':'')+'　測った '+so:t?(t.sok&&t.sok!==t.na?'測点 '+t.sok:'')+(o?'　測った':''):'');
+ const h=t&&t.id!=='o'?'block':'none';if($('haka').style.display!==h)$('haka').style.display=h;tx('haka',o?'測った ✓（消す）':'測った');const hc='k '+(o?'s':'g');if($('haka').className!==hc)$('haka').className=hc;
+ const m=J&&t?'visible':'hidden';if($('maeb').style.visibility!==m)$('maeb').style.visibility=m;miruJi();iroMiru();
+ if(!J)return;let s;if(!t){const k=oetaKa(JL[S.junI])?junTsugi(S.junI):S.junI;s=k<0?'全部 測りました':'測る順で行く ▶\n'+JL[k].na}else if(ji<0)s='順へ戻る ▶\n'+JL[S.junI].na;else{const n=junTsugi(ji);s=n<0?'まだの点は 0':(n<ji?'飛ばした点へ ▶\n':'次の点へ ▶\n')+JL[n].na+(JL[n].su!==JL[ji].su?'（据え替え '+JL[n].su+'）':'')}
+ tx('tsugi',s);if($('tsugi').style.display!=='block')$('tsugi').style.display='block'}
+/* 測る順の表（タブ区切り・見出し＝据える点 順 点 X Y） */
+function junYomu(t){const L=t.replace(/^\uFEFF/,'').split(/\r\n|\n|\r/).filter(l=>l.trim()).map(l=>l.split('\t').map(s=>s.trim())),h=L[0],i=['据える点','順','点','X','Y'].map(q=>h.findIndex(x=>x.startsWith(q))),gun=[];if(i.some(q=>q<0))throw Error('測る順の見出し（据える点・順・点・X・Y）がそろっていません');
+ for(let r=1;r<L.length;r++){const v=i.map(q=>L[r][q]),X=Number(v[3]),Y=Number(v[4]);if(!v[0]||!v[2]||v[3]===''||v[4]===''||!num(X)||!num(Y))throw Error('測る順の '+(r+1)+' 行目が読めません');let g=gun[gun.length-1];if(!g||g.su!==v[0]){g={su:v[0],ten:[]};gun.push(g)}g.ten.push([v[2],X,Y])}if(!gun.length)throw Error('測る順の点が 0 です');return gun}
+const junKazu=g=>g.reduce((a,x)=>a+x.ten.length,0);
+function junIre(na,gun){S.jun={na,gun};S.junI=0;tenTsukuru();const k=JL.findIndex(q=>!oetaKa(q));S.junI=k<0?0:k}
+/* まとめ（1 つのファイル）：点の組・測る順・図 */
+function matomeYomu(o){if(!Array.isArray(o.kumi))throw Error('まとめの形が違います');const T=o.kumi.map(g=>{if(!Array.isArray(g.ten)||!g.ten.every(q=>Array.isArray(q)&&typeof q[0]==='string'&&num(q[1])&&num(q[2])&&(q[3]===null||num(q[3]))))throw Error('まとめの点が読めません');return{na:String(g.na),ten:g.ten,iro:g.iro}});
+ let dx=null;if(o.dxf){const r=dxfYomu(o.dxf.t),oo={na:String(o.dxf.na),axis:o.dxf.axis==='ne'?'ne':'en',unit:TANI[o.dxf.unit]?o.dxf.unit:'m',bai:num(o.dxf.bai)&&o.dxf.bai>0?o.dxf.bai:1,kesu:(Array.isArray(o.dxf.kesu)?o.dxf.kesu:r.off).concat(Array.isArray(o.dxf.kesuMo)?o.dxf.kesuMo:[])};dx=[dxfTsukuru(r,oo),oo,r]}
+ const ke=[],chi=[];let mae=null;for(const g of T){const r=kumiTasu(g.na,g.ten,{iro:g.iro});chi.push(...r.chi);if(r.mae&&r.chi.length)mae=[r.mae.k,r.mae.na];ke.push('組 '+g.na+'：'+(r.ireta?r.ireta+' 点を入れた':'')+(r.kasane?(r.ireta?'・':'')+r.kasane+' 点は前と同じ（重ねていない）':''))}
+ if(o.jun){const n=junKazu(o.jun.gun);junIre(String(o.jun.na),o.jun.gun);ke.push('測る順：'+n+' 点（'+o.jun.gun.map(g=>g.su+' '+g.ten.length).join('・')+'）')}
+ if(dx){ZU.dxf=dx[0];S.zu=S.zu||{};S.zu.dxf=dx[1];zuVer++;zuOku('dxf',o.dxf.t);const nai=Object.entries(dx[2].nai);ke.push('図：'+dx[1].na+'　線 '+dx[0].N.toLocaleString()+(nai.length?'　★出せない物 '+nai.map(x=>x[0]+' '+x[1]).join('・'):''))}else ke.push('図：入っていない');
+ return{ke,chi,mae,ban:String(o.ban||'')}}
+function matomeFuda(r,na){fuda('matome','<h2>現場のファイルを読みました</h2><p class="sm" id="mt"></p>'+r.ke.map(k=>'<p>'+esc(k)+'</p>').join('')+chiJi(r.chi)+(r.mae?'<button class="k r w" id="f6">前の組を消して、新しい方だけにする</button>':'')+'<p class="sm">全部、この端末の中だけに残しました。次に開いた時は、始めから出ています。</p><button class="k o w" id="f1">'+(mode?'地図を見る':'始める（位置を使う）')+'</button>');tx('mt',na+(r.ban?'　作った時 '+r.ban:''));
+ on('f1',()=>{if(!mode){honto();zentai=true;zenJi()}else{zentai=true;jiyu=null;zenJi();toji()}});on('f6',()=>{const k=r.mae[0];kumiKesu(k);r.mae=null;r.chi=[];r.ke.push('前の組「'+na+'」を消した');matomeFuda(r,na)});kaku()}
+/* --- 端末に残す：localStorage と IndexedDB の 2 か所。片方が消えても、もう片方から戻す --- */
+let sT=0;
+function sNokosu(t){const k=KEY();clearTimeout(sT);sT=setTimeout(()=>db(s=>s.put(t,k+':S'),true).catch(()=>{}),250)}
+async function sModosu(){const k=KEY();try{if(localStorage.getItem(k)!==null)return;const t=await db(s=>s.get(k+':S'));if(typeof t!=='string'||KEY()!==k||localStorage.getItem(k)!==null)return;localStorage.setItem(k,t);zuKey=null;if(fudaNa==='hajime')hajime();else{yomu();zuModosu();kaku()}}catch(e){}}
+let nokoru='';function nokoruTanomu(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(v=>{nokoru=v?'消えにくい形で残す':'ふつうの形で残す（端末がいっぱいの時に消える事がある）'}).catch(()=>{})}catch(e){}}
+/* --- 電波が無くても開く（https か localhost の置き場の時だけ） --- */
+let denpa='';
+function denpaMiru(){try{if(window.caches)caches.match('./').then(r=>{denpa=r?'電波が無くても開ける':'';tx('dp',HAN+'　'+(denpa||'電波が無い時に開く準備は、まだです'))}).catch(()=>{})}catch(e){}}
+function swIre(){try{if(window.ARUKU_SOTO||!/^https?:$/.test(location.protocol)||!navigator.serviceWorker)return;navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(r=>{r.update().catch(()=>{});return navigator.serviceWorker.ready}).then(denpaMiru).catch(()=>{});denpaMiru()}catch(e){}}
 /* ===== 国土地理院の写真（［写真を出す］を押した時だけ取りに行く） ===== */
 const tiles=new Map();let Z=18,TN=2**18;
 const tLon=x=>x/TN*360-180,tLat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/TN)))/RAD;
@@ -959,49 +1065,50 @@ function shaKaku(){
 function fuda(na,h,zen){fudaNa=na;const f=$('fuda');f.className=zen?'z':'';f.innerHTML=h;f.style.display='block';f.scrollTop=0}
 function toji(){fudaNa='';$('fuda').style.display='none';$('fuda').innerHTML='';kaku()}
 const on=(i,f)=>{const e=$(i);if(e)e.onclick=()=>{try{f()}catch(x){shippai(x.message)}}};
-const TSUKAI='<p>1　［ここを始点にする］を押すと、今いる所から前へ 40 m の道が置かれる。</p><p>2　矢の向きへ歩く。距離・座標・高さは、歩くとかわる。</p><p>3　点か図面を押すと、そこへ案内する。着いたら次の点へ。</p>';
-function shippai(m){fuda('shippai','<h2>画面の中で失敗が出ました</h2><p class="sm" id="sm1"></p><p>線と高さは残っています。［続ける］で戻ります。くり返す時は、この字を窓口へ見せてください。</p><button class="k w" id="f1">続ける</button>');tx('sm1',String(m));on('f1',toji)}
+const TSUKAI='<p>1　［現場のファイルを読む］で、点と図が出る。</p><p>2　点か図を押すと、そこが行き先になる。矢の向きへ歩く。</p><p>3　［測った］で印。［次の点へ］で、測る順の次へ。</p>';
+function shippai(m){fuda('shippai','<h2>画面が止まりました</h2><p class="sm" id="sm1"></p><p>線と高さは残っています。［続ける］で戻ります。くり返す時は、この画面を写して、このアプリを渡した人に見せてください。</p><button class="k w" id="f1">続ける</button>');tx('sm1',String(m));on('f1',toji)}
 function kankyo(){const p=location.protocol,lo=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
  if(window.ARUKU_SOTO)return'';
- if(!navigator.geolocation)return'<b>このブラウザには位置の働きがありません。</b><br>次にする事：Chrome で開く。動きだけなら［ためしに歩く］。';
+ if(!navigator.geolocation)return'<b>このブラウザには位置の働きがありません。</b><br>次にする事：Chrome で開く。動きだけなら［練習で歩く］。';
  if(p==='https:'||(p==='http:'&&lo))return'';
- if(p==='http:')return'<b>https でないため、ブラウザが位置を渡しません。</b><br>次にする事：窓口へ「https でない」と伝える。動きだけなら［ためしに歩く］。';
- return'<b>ファイルを直に開いているため、位置の許しが出ない事があります。</b><br>次にする事：1 回［始める］を試す。だめなら窓口へ「位置が出ない」と伝える。動きだけなら［ためしに歩く］。'}
-function hajime(){mode='';yomu();zuModosu();const k=kankyo(),nt=TEN.filter(p=>p.id!=='o').length,ato=nt||(S.zu&&Object.keys(S.zu).length)||S.osu;
- const bt='<button class="k o w" id="h1">'+(ato?'続きから始める':'始める（位置を使う）')+'</button><button class="k w" id="h2">ためしに歩く（にせの位置）</button>';
- if(ato){fuda('hajime','<h2>登録した点 '+nt+' 個'+(S.zu&&Object.keys(S.zu).length?'・図面あり':'')+'</h2>'+(k?'<p class="ki sm" id="riyu">'+k+'</p>':'')+bt);
+ if(p==='http:')return'<b>https でないため、ブラウザが位置を渡しません。</b><br>次にする事：渡された「https」で始まる住所で開く。動きだけなら［練習で歩く］。';
+ return'<b>ファイルを直に開いているため、位置の許しが出ない事があります。</b><br>次にする事：1 回［始める］を押す。だめなら、渡された「https」で始まる住所で開く。動きだけなら［練習で歩く］。'}
+function hajime(){mode='';yomu();zuModosu();sModosu();const k=kankyo(),nt=TEN.filter(p=>p.id!=='o').length,ato=nt||(S.zu&&Object.keys(S.zu).length)||S.osu;
+ const bt='<button class="k o w" id="h1">'+(ato?'続きから始める':'始める（位置を使う）')+'</button><button class="k w" id="h2">練習で歩く（本当の位置は使わない）</button>';
+ const h3='<button class="k '+(ato?'s':'g')+' w" id="h3">現場のファイルを読む</button>';
+ if(ato){fuda('hajime','<h2>登録した点 '+nt+' 個'+(S.zu&&Object.keys(S.zu).length?'・図面あり':'')+'</h2>'+(k?'<p class="ki sm" id="riyu">'+k+'</p>':'')+(JL.length?'<p>測る順　測った '+JL.filter(oetaKa).length+'／'+JL.length+'</p>':'')+bt+h3+'<p class="sm" id="dp"></p>');
   /* 前に位置を許していれば、押さずに始まる */
   try{if(!k&&!window.ARUKU_SOTO&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&fudaNa==='hajime'&&!mode)honto()}).catch(()=>{})}catch(e){}}
- else fuda('hajime','<h2 style="font-size:32px;margin-top:10px">座標へ歩く　試し</h2><p>スマホを持って歩き、点へ行けるか・高さ・数量を手で確かめる物です。</p>'+(k?'<p class="ki" id="riyu">'+k+'</p>':'')+'<h2 style="margin-top:14px">使い方</h2>'+TSUKAI+bt+'<p class="sm">位置も図面も SIMA も、この端末の外へ出ません。［写真を出す］を押した時だけ、近くの写真を国土地理院へ取りに行きます。</p><p class="ak">スマホの位置は数 m ずれます（AI の考え・端末でまだ測っていません）。杭の位置出しや高さの管理に使わない。</p>',true);
- on('h1',honto);on('h2',tameshi);kaku()}
+ else fuda('hajime','<h2 style="font-size:32px;margin-top:10px">座標へ歩く</h2><p>図と点を見ながら、行きたい点まで案内します。</p>'+(k?'<p class="ki" id="riyu">'+k+'</p>':'')+'<h2 style="margin-top:14px">使い方</h2>'+TSUKAI+h3+bt+'<p class="sm" id="dp"></p>'+'<p class="sm">位置も図面も SIMA も、この端末の外へ出ません。［写真を出す］を押した時だけ、近くの写真を国土地理院へ取りに行きます。</p><p class="ak">スマホの位置は数 m ずれます。杭の位置出しや高さの管理には使いません。位置と高さは測量機で測ります。</p>',true);
+ on('h1',honto);on('h2',tameshi);on('h3',fairuErabu);tx('dp',HAN+'　'+(denpa||'電波が無い時に開く準備は、まだです'));denpaMiru();kaku()}
 /* 本当の位置 */
 let wid=null,bandT=0;
 const TOMARI={1:['位置の許しが出ていません','画面の上の鍵のしるし（または 端末の設定 → アプリ → Chrome → 権限）で「位置情報」を許し、［もう一度］を押す。'],2:['位置が取れません','端末の「位置情報」が入りか見て、空の見える所へ出て［もう一度］を押す。'],3:['位置がまだ来ません','空の見える所で 1 分ほど待つ。来なければ［もう一度］を押す。']};
 function tomari(c,m){const t=TOMARI[c]||TOMARI[2];err=t[0];kaku();if(fudaNa&&fudaNa!=='tomari')return;const k=kankyo();
- fuda('tomari','<h2>'+t[0]+'</h2>'+(k?'<p class="ki">'+k+'</p>':'<p class="ak">次にする事：'+t[1]+'</p>')+'<p class="sm" id="sm2"></p><div class="g2"><button class="k o w" id="q1">もう一度</button><button class="k w" id="q2">ためしに歩く</button></div><button class="k s w" id="q3">閉じて待つ</button>');tx('sm2',m?'ブラウザの字：'+m:'');on('q1',honto);on('q2',tameshi);on('q3',toji)}
-function kara(){P=null;jiyu=null;zentai=false;zenJi();uke=0;muki=null;mukiMoto='';ank=null;tobi=null;err=''}
+ fuda('tomari','<h2>'+t[0]+'</h2>'+(k?'<p class="ki">'+k+'</p>':'<p class="ak">次にする事：'+t[1]+'</p>')+'<p class="sm" id="sm2"></p><div class="g2"><button class="k o w" id="q1">もう一度</button><button class="k w" id="q2">練習で歩く</button></div><button class="k s w" id="q3">閉じて待つ</button>');tx('sm2',m?'ブラウザの字：'+m:'');on('q1',honto);on('q2',tameshi);on('q3',toji)}
+function kara(){P=null;jiyu=null;zentai=false;zenJi();uke=0;muki=null;mukiMoto='';ank=null;tobi=null;err='';arai=false;araiT=null}
 function mihari(){if(wid!==null)try{navigator.geolocation.clearWatch(wid)}catch(e){}wid=null;
  if(window.ARUKU_SOTO)return;
  if(!navigator.geolocation){tomari(2,'位置の働きがありません');return}
  try{wid=navigator.geolocation.watchPosition(p=>{if(mode!=='h')return;const c=p.coords;window.arukuIchi({lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude,altAcc:c.altitudeAccuracy,heading:c.heading,speed:c.speed,t:p.timestamp});if(fudaNa==='tomari')toji()},
   e=>{if(mode!=='h')return;if(P&&e.code!==1){err=TOMARI[e.code]?TOMARI[e.code][0]:'位置が取れません';kaku()}else tomari(e.code,e.message)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){tomari(2,e.message)}}
 let muKiku=false;
-function honto(){simTome();mode='h';kara();yomu();zuModosu();toji();
- clearTimeout(bandT);bandT=setTimeout(()=>{if(mode==='h'&&!P&&!fudaNa)tomari(3,'')},25000);
+function honto(){simTome();mode='h';kara();yomu();zuModosu();nokoruTanomu();toji();
+ clearTimeout(bandT);bandT=setTimeout(()=>{if(mode==='h'&&!P&&!fudaNa)tomari(3,'')},24000);
  try{const DE=window.DeviceOrientationEvent;if(DE&&typeof DE.requestPermission==='function')DE.requestPermission().then(r=>{if(r==='granted')muHajime()}).catch(()=>{});else muHajime()}catch(e){}
  mihari();nemuru();kaku()}
 function muHajime(){if(muKiku)return;muKiku=true;addEventListener('deviceorientationabsolute',muUke);addEventListener('deviceorientation',muUke)}
 /* 画面が消えない工夫（使える時だけ） */
-let wl=null;async function nemuru(){try{if(navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen')}}catch(e){wl=null}}
+let wl=null;async function nemuru(){let ok=false;try{if(document.hidden)return;if(wl&&!wl.released){ok=true}else if(navigator.wakeLock){wl=await navigator.wakeLock.request('screen');ok=true;wl.addEventListener('release',()=>{if(!document.hidden&&mode)nemuru()},{once:true})}}catch(e){wl=null}tx('akari',ok||!mode?'':'画面は自分で消えます（点けたままの働きが使えない）')}
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!mode)return;nemuru();if(mode==='h'&&performance.now()-uke>10000)mihari();kaku()});
-/* ためしに歩く */
+/* 練習で歩く */
 let sim=null;
 function simTome(){if(sim)clearInterval(sim.i);sim=null}
 function tameshi(){simTome();if(wid!==null)try{navigator.geolocation.clearWatch(wid)}catch(e){}wid=null;clearTimeout(bandT);mode='t';kara();yomu();zuModosu();toji();
  const R=S.road,c=R?Math.cos(R.a*RAD):0,s=R?Math.sin(R.a*RAD):0;sim={X:R?R.X-6*c:ZU.al?ZU.al.sen[0][0]-5:100,Y:R?R.Y-6*s:ZU.al?ZU.al.sen[0][1]-3:100,a:R?R.a:30,n:0,acc:3,i:0};sim.i=setInterval(simHo,500);simHo();nemuru()}
 function simHo(){const m=sim;m.n++;const t=selTen();if(t&&fudaNa!=='muki'){const dx=t.X-m.X,dy=t.Y-m.Y,d=Math.hypot(dx,dy);if(d>300){m.X=t.X-15;m.Y=t.Y-4;m.a=20}else if(d>.02){const w=Math.min(d,.6);m.X+=dx/d*w;m.Y+=dy/d*w;if(d>.6)m.a=Math.atan2(dy,dx)/RAD}}
  const k=m.acc>.1?.7:.012,x=m.X+k*Math.sin(m.n/11),y=m.Y+k*Math.cos(m.n/7),l=TM.inv(x,y),g=40+.02*(m.X-100)+.01*(m.Y-100);
- window.arukuIchi({lat:l[0],lon:l[1],acc:m.acc,alt:g+34.5+(m.acc>.1?.15*Math.sin(m.n/9):0),altAcc:m.acc>.1?4:.03,t:Date.now()});muRec(m.a+3*Math.sin(m.n/5),'ためし')}
+ window.arukuIchi({lat:l[0],lon:l[1],acc:m.acc,alt:g+34.5+(m.acc>.1?.15*Math.sin(m.n/9):0),altAcc:m.acc>.1?4:.03,t:Date.now()});muRec(m.a+3*Math.sin(m.n/5),'練習')}
 
 /* ===== 釦 ===== */
 const atarashii=()=>P&&performance.now()-uke<=5000;
@@ -1012,12 +1119,12 @@ function mukiFuda(s){fuda('muki','<h2>線の向き　<span id="mk"></span></h2><
  const mw=d=>{S.road.a=m360(S.road.a+d);tenTsukuru();hozon();kaku()};on('m1',()=>mw(-10));on('m2',()=>mw(-1));on('m3',()=>mw(1));on('m4',()=>mw(10));
  on('m5',()=>{const dx=P?P.X-S.road.X:0,dy=P?P.Y-S.road.Y:0,d=Math.hypot(dx,dy);if(d<5){tx('mm','始点から 5 m より先へ歩いてから押してください（今 '+nagasa(d)+'）');return}S.road.a=m360(Math.atan2(dy,dx)/RAD);tenTsukuru();hozon();tx('mm','今いる所へ向けました');kaku()});on('m6',toji);kaku()}
 let kazu=60,tasuDake=false;
-const ERA='<button class="k w" id="f2">図面・点を読む（DXF・XML・SIMA）</button>';
-function erabu(){const T0=TEN.filter(p=>p.id!=='o');if(!T0.length){fuda('erabu0','<h2>点がまだありません</h2><p>道は 3 つです。図面を読んだ後は、地図を押すだけで行き先になります。</p><button class="k o w" id="f3">ここを始点に、練習の線を置く</button>'+ERA+'<button class="k h w" id="f1">閉じる</button>');on('f3',shiten);on('f2',fairuErabu);on('f1',toji);return}
+const ERA='<button class="k w" id="f2">図面・点を読む（まとめ・SIMA・DXF・XML）</button>';
+function erabu(){const T0=MIE().filter(p=>p.id!=='o');if(!T0.length){fuda('erabu0','<h2>点がまだありません</h2><p>道は 3 つです。図面を読んだ後は、地図を押すだけで行き先になります。</p><button class="k o w" id="f3">試しの道を置く</button>'+ERA+'<button class="k h w" id="f1">閉じる</button>');on('f3',shiten);on('f2',fairuErabu);on('f1',toji);return}
  if(!S.tasu.length)tasuDake=false;const T=tasuDake?T0.filter(p=>p.rui==='足した点'):T0,L=P?T.map(p=>[p,tooi(p)]).sort((a,b)=>a[1]-b[1]):T.map(p=>[p,null]);
- fuda('erabu','<h2>'+(tasuDake?'足した点':'点')+'の一覧（'+(P?'近い順':'位置待ち・登録の順')+'）'+T.length+' 個</h2><p class="sm">点を押すと、そこへ案内します。</p>'+(S.tasu.length?'<div class="g2" style="margin:0 0 6px"><button class="k s" id="f5">'+(tasuDake?'全部の点を出す':'足した点だけ（'+S.tasu.length+'）')+'</button><button class="k g" id="f6">足した点を SIMA で書き出す</button></div>':'')+L.slice(0,kazu).map(([p,d])=>`<button class="ten ${p.id===S.sel?'o':''}" data-id="${p.id}"><b>${S.sumi.includes(p.id)?'✓ ':''}${esc(p.na)}</b><i>${d===null?'―':nagasa(d)}</i><u>${p.sok?'測点 '+esc(p.sok)+'　':''}${p.mi?'計画高は、地面の高さを入れた後に出る':kei(p.z)}　${p.rui}</u></button>`).join('')+(L.length>kazu?'<button class="k s w" id="f4">残り '+(L.length-kazu)+' 個も出す</button>':'')+ERA+'<button class="k h w" id="f1">閉じる</button>');
+ fuda('erabu','<h2>'+(tasuDake?'足した点':'点')+'の一覧（'+(P?'近い順':'位置待ち・登録の順')+'）'+T.length+' 個</h2><p class="sm">点を押すと、そこへ案内します。</p>'+(S.tasu.length?'<div class="g2" style="margin:0 0 6px"><button class="k s" id="f5">'+(tasuDake?'全部の点を出す':'足した点だけ（'+S.tasu.length+'）')+'</button><button class="k g" id="f6">足した点を SIMA で書き出す</button></div>':'')+L.slice(0,kazu).map(([p,d])=>`<button class="ten ${p.id===S.sel?'o':''}" data-id="${p.id}"><b>${S.oeta[p.kagi]?'✓ ':''}${esc(p.na)}</b><i>${d===null?'―':kyo(d)}</i><u>${p.sok?'測点 '+esc(p.sok)+'　':''}${p.mi?'計画高は、地面の高さを入れた後に出る　':''}${p.mi?'':kei(p.z)}${p.g?KATAJI[p.g.kata]+esc(p.g.na):p.rui}</u></button>`).join('')+(L.length>kazu?'<button class="k s w" id="f4">残り '+(L.length-kazu)+' 個も出す</button>':'')+ERA+'<button class="k h w" id="f1">閉じる</button>');
  for(const b of $('fuda').querySelectorAll('.ten'))b.onclick=()=>{jiyu=null;zenJi();iku(b.dataset.id);toji()};on('f4',()=>{kazu+=300;erabu()});on('f5',()=>{tasuDake=!tasuDake;erabu()});on('f6',kakidasu);on('f2',fairuErabu);on('f1',()=>{kazu=60;toji()})}
-function sen0(){fuda('mada','<h2>練習の線がまだありません</h2><p>数量は練習の線の数です（SIMA に数量はありません）。先に［ここを始点にする］を押してください。</p><button class="k w" id="f1">閉じる</button>');on('f1',toji)}
+function sen0(){fuda('mada','<h2>練習の線がまだありません</h2><p>数量は練習の線の数です（SIMA に数量はありません）。先に［試しの道を置く］を押してください。</p><button class="k w" id="f1">閉じる</button>');on('f1',toji)}
 /* ===== SIMA（cp932）を端末の中だけで読む。A01, 番, 点名, X（北）, Y（東）, 高さ ===== */
 function simaYomu(buf){const b=new Uint8Array(buf),utf=b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF;let s;try{s=new TextDecoder(utf?'utf-8':'shift_jis',{fatal:true}).decode(b)}catch(e){return{err:'字の形が cp932 ではありません'}}
  const ten=[],dame=[],kazuS=t=>{t=(t||'').normalize('NFKC').trim();return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):t===''?null:NaN};let gyo=0,nz=0,zd=0;
@@ -1028,16 +1135,18 @@ function simaYomu(buf){const b=new Uint8Array(buf),utf=b[0]===0xEF&&b[1]===0xBB&
 window.aruku.simaYomu=simaYomu;
 function fairuErabu(){const e=$('fi');e.value='';e.click()}
 $('fi').onchange=()=>{const f=[...$('fi').files];if(f.length)return fairuYomu(f).catch(e=>shippai(e.message))};
-function simaKyori(){const L=TEN.filter(p=>p.rui==='SIMA');if(!L.length)return['',false];if(!P)return['位置がまだ来ていません。来たら、点までの距離をここに出します。',false];
+let saigoK=0;
+function simaKyori(){const L=TEN.filter(p=>p.g&&(!saigoK||p.g.k===saigoK));if(!L.length)return['',false];if(!P)return['位置がまだ来ていません。来たら、点までの距離をここに出します。',false];
  let m=null,d=1e18,g=1e18;for(const p of L){const k=tooi(p);if(k<d){d=k;m=p}g=Math.min(g,Math.hypot(p.Y-P.X,p.X-P.Y))}const gy=d>30&&g<d/2,to=d>1000;
- return['いちばん近い点まで '+nagasa(d)+'（'+m.na+'）'+(mode==='t'?'　にせの位置からの数':'')+(gy?'　★X と Y を入れ替えると '+nagasa(g)+' に近づきます。ファイルの X と Y が逆でないか、確かめてください。':to?'　遠すぎます。第2系の座標か、X と Y が逆でないか、確かめてください。':'　今いる所と合わない時は、X と Y の逆を疑ってください。'),gy||to]}
+ return['いちばん近い点まで '+kyo(d)+'（'+m.na+'）'+(mode==='t'?'　練習の位置からの数':'')+(gy?'　★X と Y を入れ替えると '+kyo(g)+' に近づきます。ファイルの X と Y が逆でないか、確かめてください。':to?'　遠すぎます。第2系の座標か、X と Y が逆でないか、確かめてください。':'　今いる所と合わない時は、X と Y の逆を疑ってください。'),gy||to]}
 function simaKekka(r,na){if(!r.err&&!r.ten.length)r.err='A01 の行（点）が 1 つもありません';if(!r.err&&r.ten.length>5000)r.err='点が多すぎます（5,000 点まで。'+r.ten.length+' 点）';
- if(r.err){fuda('sima','<h2>SIMA を読めませんでした</h2><p class="ak" id="sr"></p><p>前の点は、そのまま残っています。</p><button class="k w" id="f1">閉じる</button>');tx('sr',r.err);on('f1',toji);return}
- const mae=S.sima;S.sima={na,ten:r.ten};S.sel=S.sel&&S.sel[0]!=='s'?S.sel:null;S.sumi=S.sumi.filter(x=>x[0]!=='s');chaku=null;tenTsukuru();hozon();
+ if(r.err){fuda('sima','<h2>これは読めませんでした</h2><p class="ak" id="sr"></p><p>前の点は、そのまま残っています。</p><button class="k w" id="f1">閉じる</button>');tx('sr',r.err);on('f1',toji);return}
+ const kt=kumiTasu(na.replace(/\.sim$/i,''),r.ten);saigoK=kt.g?kt.g.k:0;chaku=null;tenTsukuru();if(!selTen())S.sel=null;hozon();nokoruTanomu();
  const kj=simaKyori();
- fuda('sima','<h2>SIMA を読みました　'+r.ten.length+' 点</h2><p id="sr"></p>'+(r.dame.length||r.zd?'<p class="ak" id="sd"></p>':'')+'<p id="sk2" class="'+(kj[1]?'ki':'')+'">'+esc(kj[0])+'</p>'+'<p class="sm">平面直角 第2系・X＝北・Y＝東 として読みました。計画高は SIMA の高さの欄の数です。ファイルは外へ出ません。点はこの端末の中に残り、［ほか・消す］で消せます。</p><button class="k o w" id="f2">近い順の一覧を見る</button><button class="k h w" id="f1">地図を見る</button>'+(mae?'<button class="k s w" id="f7">前の SIMA '+mae.ten.length+' 点に戻す</button>':''));on('f7',()=>{S.sima=mae;S.sel=null;chaku=null;tenTsukuru();hozon();toji()});
+ fuda('sima','<h2>SIMA を読みました　'+r.ten.length+' 点</h2><p id="sr"></p><p id="sk3"></p>'+chiJi(kt.chi)+(r.dame.length||r.zd?'<p class="ak" id="sd"></p>':'')+'<p id="sk2" class="'+(kj[1]?'ki':'')+'">'+esc(kj[0])+'</p>'+'<p class="sm">平面直角 第2系・X＝北・Y＝東 として読みました。計画高は SIMA の高さの欄の数です。ファイルは外へ出ません。点はこの端末の中に残ります。続けて何本でも足せます。</p><button class="k o w" id="f2">近い順の一覧を見る</button><button class="k h w" id="f1">地図を見る</button>'+(kt.g?'<button class="k s w" id="f7">今足した組を取り消す</button>':''));tx('sk3',(kt.ireta?'新しい組に '+kt.ireta+' 点を足した（組は今 '+S.kumi.length+' つ）':'前に読んだ物と同じ。足していない')+(kt.kasane?'　前と同じで重ねなかった点 '+kt.kasane:''));on('f7',()=>{kumiKesu(kt.g.k);toji()});
  tx('sr','点の行 '+r.gyo+'・読めた '+r.ten.length+'・高さなし '+r.nz);tx('sd',(r.dame.length?'読めずに入れなかった行（座標の字・欄の数。点名にカンマが在ると欄がずれる）：'+r.dame.slice(0,10).join('、')+(r.dame.length>10?' ほか':'')+'（'+r.dame.length+' 行）　':'')+(r.zd?'高さの字が読めず「高さなし」にした点：'+r.zd:''));on('f2',erabu);on('f1',()=>{zentai=true;jiyu=null;zenJi();toji()});kaku()}
-const zenJi=()=>{const t=zentai||jiyu?'自分へ':'全部';if($('zen').textContent!==t)$('zen').textContent=t};
+let maeP=null;const zenJi=()=>{const j=!!(zentai||jiyu);if(!j&&maeP){ppm=maeP;maeP=null}tx('zen',j?'自分へ':'全部を見る');$('app').classList.toggle('mi',j);miruJi()};
+const miruJi=()=>{const j=!!(zentai||jiyu),d=j||selTen()?'block':'none';tx('miru',j?'自分へ\n戻る':'点のまわり\nを見る');if($('miru').style.display!==d)$('miru').style.display=d},iroMiru=()=>{const d=ZU.dxf||S.kumi.length?'block':'none';if($('irob').style.display!==d)$('irob').style.display=d;const h=TEN.some(p=>p.t===null&&p.id!=='o'),a=h?'none':'',b=S.road?'':'none';if($('k1').style.display!==a)$('k1').style.display=a;if($('k3').style.display!==b)$('k3').style.display=b},shimeru=()=>{if($('app').classList.contains('kw'))$('kb').click()};
 function suFuda(t,j){if(!S.road){sen0();return}const a=Math.min(Math.max(Math.floor(t/KAN)*KAN,0),NAGA-KAN),k=suryo(KAN),z=suryo(NAGA);
  let h=`<h2>${j===null?'今いる区間':tenNa(t,j)}</h2><p>区間 練習+${a}〜+${a+KAN}（${KAN} m）と 全体（${NAGA} m）</p><table><tr><th>幅 ${HABA} m</th><th>厚さ</th><th>区間</th><th>全体</th></tr><tr><td>面積</td><td></td><td>${su(k.m2)} m²</td><td>${su(z.m2)} m²</td></tr>`;
  k.so.forEach((s,i)=>h+=`<tr><td>${s[0]}</td><td>${su(s[1]*100)} cm</td><td>${su(s[2])} m³</td><td>${su(z.so[i][2])} m³</td></tr>`);
@@ -1047,11 +1156,11 @@ function koko(){if(!S.road){sen0();return}const r=ima();if(r.sok===null){sen0();
 function takaFuda(){let y=0,h='<h2>高さ</h2><p id="tm"></p><input id="ti" type="text" inputmode="decimal" autocomplete="off" placeholder="ここの地面の高さ（m）"><p class="sm">足もとの地面の高さを入れる。図面や SIMA の点を使う時は、本当の高さだけを入れる。練習の線だけの時は 0 でもよい。</p><button class="k o w" id="t9">この高さに合わせる</button><p style="margin-bottom:2px">スマホを持つ高さ（地面から）<span id="ms"></span></p><div class="g3" style="margin:0"><button class="k s" id="mm5">－5 cm</button><input id="mi" type="text" inputmode="decimal" autocomplete="off" style="font-size:22px;text-align:center"><button class="k s" id="mp5">＋5 cm</button></div><p class="sm" id="mq0" style="display:none"></p><button class="k s w" id="mq" style="display:none;font-size:17px">持ち方は同じ（数を直しただけ）</button><table style="margin-top:8px"><tr><th>層の上</th><th>高さ</th><th>足もとの地面から</th></tr>';
  SOU.forEach((s,i)=>{h+=`<tr><td style="border-left:14px solid ${s[2]};padding-left:8px">${s[0]}の上</td><td id="z${i}">―</td><td id="y${i}">―</td></tr>`;y+=s[1]});
  h+='<tr><td style="border-left:14px solid #6b4a2b;padding-left:8px">掘る底</td><td id="z4">―</td><td id="y4">―</td></tr></table><p class="sm">練習の表層の上は、始点の地面と同じ高さで平ら（勾配なし）。</p><button class="k h w" id="t8">閉じる</button>';
- fuda('taka',h);$('mi').value=S.motsu.toFixed(2);tx('ms',S.motsuS?'　推定':'　入れた数');
+ fuda('taka',h);$('mi').value=S.motsu.toFixed(2);tx('ms',S.motsuS?'　おおよそ':'　入れた数');
  const mq=()=>{const h=S.hos,z=!!h&&h.off!==null&&num(h.m)&&Math.abs(h.m-S.motsu)>1e-9;$('mq').style.display=$('mq0').style.display=z?'block':'none';if(z)tx('mq0','合わせた時は '+h.m.toFixed(2)+' m。今は '+S.motsu.toFixed(2)+' m に持ち替えたと見て、今の地面を出しています。')};mq();on('mq',()=>{S.hos.off+=S.motsu-S.hos.m;S.hos.m=S.motsu;hozon();mq();kaku()});
  const mo=v=>{if(!num(v)||v<0||v>5){tx('ms','　0〜5 m で入れてください');return}v=Math.round(v*1000)/1000;const R=S.road;if(R&&R.mi&&R.z!==null)R.z+=S.motsu-v;S.motsu=v;S.motsuS=false;$('mi').value=v.toFixed(2);tx('ms','　入れた数');mq();tenTsukuru();hozon();kaku()};
  on('mm5',()=>mo(S.motsu-.05));on('mp5',()=>mo(S.motsu+.05));$('mi').onchange=()=>{const t=$('mi').value.normalize('NFKC').trim();mo(t===''?NaN:Number(t))};on('t8',toji);on('t9',awase);kaku()}
-function souKaku(r){tx('tm',!P?'位置がまだ来ていません':r.Gh==='mi'?'今は 高さは目安。スマホの高さは標高でない事があります。':r.Gh==='awase'?'合わせ済み　足もとの地面 '+r.G.toFixed(2)+'　誤差 '+gosa(P.altAcc):r.Gh==='man'?(P.alt!==null?'スマホの高さが取れました。もう一度入れると、歩いても変わります。':'スマホが高さを出していないので、入れた所だけの数です。'):'スマホが高さを出していません。入れた所だけの数になります。');
+function souKaku(r){tx('tm',!P?'位置がまだ来ていません':r.Gh==='mi'?'今は 高さは目安。スマホの高さは標高でない事があります。':r.Gh==='awase'?'合わせ済み　足もとの地面 '+takaJi(r.G,P.altAcc,2)+takaGo(P.altAcc):r.Gh==='man'?(P.alt!==null?'スマホの高さが取れました。もう一度入れると、歩いても変わります。':'スマホが高さを出していないので、入れた所だけの数です。'):'スマホが高さを出していません。入れた所だけの数になります。');
  let y=0;for(let i=0;i<5;i++){tx('z'+i,r.sekkei===null||r.Gh==='mi'?'―':(r.sekkei-y).toFixed(2));tx('y'+i,r.ue===null?'―':saJi(r.ue-y,r));if(i<4)y+=SOU[i][1]}}
 function awase(){const s=$('ti').value.normalize('NFKC').replace(/[,\s]/g,'').replace(/[−ー―]/g,'-'),v=s===''?NaN:Number(s);
  if(!num(v)||Math.abs(v)>4000){tx('tm','数が読めません。例：12.34');$('tm').className='ak';fudaNa='taka0';return}
@@ -1061,17 +1170,19 @@ function awase(){const s=$('ti').value.normalize('NFKC').replace(/[,\s]/g,'').re
  /* 合わせる前に置いた線は、始点の高さも同じだけ動かす。高さが無いまま置いた線は、入れた高さを始点の高さとする */
  const R=S.road;if(R){if(R.z===null){R.z=v;R.mi=false}else if(R.mi&&P.alt!==null){R.z+=S.hos.off-mae;R.mi=false}else if(R.mi){R.z=v;R.mi=false}}
  tenTsukuru();hozon();toji()}
-function hoka(){fuda('hoka','<h2>ほか</h2><div class="g2">'+(S.road?'<button class="k" id="o1">線の向きを直す</button>':'')+(mode==='t'?'<button class="k g" id="o2">にせの誤差を '+(sim&&sim.acc>.1?'2 cm':'3 m')+' にする</button><button class="k o" id="o3">本当の位置にもどす</button>':'<button class="k" id="o4">ためしに歩く</button>')+(ZU.dxf?'<button class="k" id="o7">図面の層をえらぶ</button>':'')+'<button class="k" id="o6">図面・点を読む</button><button class="k r" id="o5">点・図面を消す</button></div><h2 style="margin-top:14px">使い方</h2>'+TSUKAI+'<p class="sm" id="om"></p><button class="k h w" id="o9">閉じる</button>');
- tx('om','v0.2　向き＝'+(mukiMoto||'取れていません（磁石の向きか、歩くと出ます）')+'　画面を消さない＝'+(wl&&!wl.released?'入り':'使えません')+(shitsu?'　'+shitsu:''));
- on('o1',()=>mukiFuda('始点を中心に回ります'));on('o6',fairuErabu);on('o7',souErabu);on('o2',()=>{sim.acc=sim.acc>.1?.02:3;toji()});on('o3',()=>{simTome();kara();hajime()});on('o4',tameshi);on('o9',toji);
- on('o5',()=>{fuda('kesu','<h2>線・点・図面・合わせた高さを消しますか</h2><p>この端末から消えます。戻せません。</p><div class="g2"><button class="k r w" id="f1">消す</button><button class="k s w" id="f2">やめる</button></div>');on('f1',()=>{S=KARA();chaku=null;zentai=false;jiyu=null;for(const q of['dxf','al','tin'])zuOku(q,null);ZU={dxf:null,al:null,tin:null};zuVer++;zenJi();tenTsukuru();try{localStorage.removeItem(KEY())}catch(e){}toji()});on('f2',toji)})}
+function hoka(){fuda('hoka','<h2>ほか</h2><div class="g2">'+(S.road?'<button class="k" id="o1">線の向きを直す</button>':'')+(mode==='t'?'<button class="k g" id="o2">練習の誤差を '+(sim&&sim.acc>.1?'2 cm':'3 m')+' にする</button><button class="k o" id="o3">本当の位置にもどす</button>':'<button class="k" id="o4">練習で歩く</button>')+(ZU.dxf?'<button class="k" id="o7">図面の層をえらぶ</button>':'')+'<button class="k" id="o8">点の組・測る順</button><button class="k" id="o6">図面・点を読む</button><button class="k r" id="o5">点・図面を消す</button></div><h2 style="margin-top:14px">使い方</h2>'+TSUKAI+'<p class="sm" id="om"></p><button class="k h w" id="o9">閉じる</button>');
+ tx('om',HAN+'　'+(denpa||'電波が無い時に開く準備は、まだです')+'　'+(nokoru?'残し方＝'+nokoru+'　':'')+'向き＝'+(mukiMoto||'取れていません（磁石の向きか、歩くと出ます）')+'　画面を消さない＝'+(wl&&!wl.released?'入り':'使えません')+(shitsu?'　'+shitsu:''));
+ on('o1',()=>mukiFuda('始点を中心に回ります'));on('o6',fairuErabu);on('o7',souErabu);on('o8',kumiFuda);on('o2',()=>{sim.acc=sim.acc>.1?.02:3;toji()});on('o3',()=>{simTome();kara();hajime()});on('o4',tameshi);on('o9',toji);
+ on('o5',()=>{fuda('kesu','<h2>点・図・測った印を全部消しますか</h2><p>この端末から消えます。戻せません。測った印も消えます。</p><div class="g2"><button class="k r w" id="f1">消す</button><button class="k s w" id="f2">やめる</button></div>');on('f1',()=>{S=KARA();chaku=null;zentai=false;jiyu=null;clearTimeout(sT);for(const q of['dxf','al','tin','S'])zuOku(q,null);ZU={dxf:null,al:null,tin:null};zuVer++;zenJi();tenTsukuru();try{localStorage.removeItem(KEY());localStorage.removeItem(MAEKEY())}catch(e){}const mk=MAEKEY();for(const q of['dxf','al','tin'])db(s=>s.delete(mk+':'+q),true).catch(()=>{});toji()});on('f2',toji)})}
 on('k1',shiten);on('k2',erabu);on('k3',koko);on('k4',takaFuda);on('t1',takaFuda);on('t2',takaFuda);on('k6',hoka);
 on('k5',()=>{shashin=!shashin;if(!shashin){tiles.clear();taiMsg=''}tx('k5',shashin?'写真を消す':'写真を出す');$('moto').style.display=shashin?'block':'none';kaku()});
-on('kita',()=>{jiyu=null;zenJi();kitaUe=!kitaUe;$('kita').innerHTML=kitaUe?'前を<br>上':'北を<br>上';kaku()});on('hiro',()=>{ppm=Math.min(ppm*1.5,61);kaku()});on('sema',()=>{ppm=Math.max(ppm/1.5,.05);kaku()});on('zen',()=>{if(jiyu){jiyu=null;zentai=false}else zentai=!zentai;zenJi();kaku()});on('tsugi',()=>{const n=tsugiTen();if(n)iku(n.id);else{S.sumi=[];const m=tsugiTen();if(m)iku(m.id)}});
+on('kita',()=>{jiyu=null;zenJi();kitaUe=!kitaUe;tx('kita',kitaUe?'前を上':'北を上');shimeru();kaku()});on('hiro',()=>{ppm=Math.min(ppm*1.5,61);kaku()});on('sema',()=>{ppm=Math.max(ppm/1.5,.05);kaku()});on('zen',()=>{if(jiyu){jiyu=null;zentai=false}else zentai=!zentai;zenJi();shimeru();kaku()});on('irob',iroFuda);on('k7',fairuErabu);on('miru',()=>{const t=selTen();if(jiyu||zentai){jiyu=null;zentai=false}else if(t){maeP=ppm;ppm=Math.min(W/30,61);jiyu={X:t.X,Y:t.Y,th:kitaUe||muki===null?0:muki*RAD}}zenJi();kaku()});on('tsugi',tsugiOsu);
 addEventListener('error',e=>shippai(e.message));addEventListener('unhandledrejection',e=>shippai(e.reason&&e.reason.message||e.reason));
 if(window.ResizeObserver)new ResizeObserver(ookisa).observe($('chizu'));addEventListener('resize',ookisa);
 setInterval(()=>{if(!document.hidden&&(P||tobi))kaku()},1000);
-ookisa();hajime();
+on('info',()=>{JL.length?junFuda():konoTen()});on('haka',hakatta);on('maeb',()=>{const t=selTen(),i=t?JL.findIndex(q=>q.id===t.id):-1;if(i<0)junIku(S.junI);else if(i>0)junIku(i-1);shimeru()});
+on('kb',()=>{const a=$('app');a.classList.toggle('kw');tx('kb',a.classList.contains('kw')?'とじる':'くわしく');ookisa()});
+ookisa();hajime();swIre();
 </script>
 </body>
 </html>

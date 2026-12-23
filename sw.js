@@ -1,5 +1,5 @@
 /* 電波が無くても開く。開く時は先に置き場の新しい版を 3 秒まで待ち、来なければ端末の中の版で開く。前に見た地図の絵だけを端末に残す（先取りはしない） */
-const HAN='aruku-v0.4.3-cd79bc',SHASHIN='aruku-shashin',KAGIRI=1500,FILES=['./','./manifest.webmanifest','./icon-192.png','./icon-512.png','./LICENSES.txt'];
+const HAN='aruku-v0.5.3-e6ea53',SHASHIN='aruku-shashin',KAGIRI=1500,FILES=['./','./manifest.webmanifest','./icon-192.png','./icon-512.png','./LICENSES.txt'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(HAN).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{const a=await caches.keys(),mae=a.some(n=>/^aruku-v0\.[0-3]/.test(n));for(const n of a)if(n.startsWith('aruku-')&&n!==HAN&&n!==SHASHIN)await caches.delete(n);await self.clients.claim();if(mae)furui()})()));/* 前の版（v0.3）の画面が残っていたら、新しい版で開き直す。開き直しは待たない（待つと、開き直しの取りがこの始まりの終わりを待って、互いに止まる）。今の版の画面は返事をするので、そのまま */
 async function furui(){for(const c of await self.clients.matchAll({type:'window'})){const ima=await new Promise(r=>{const m=new MessageChannel();m.port1.onmessage=()=>r(true);setTimeout(()=>r(false),2500);c.postMessage('han',[m.port2])});if(!ima)await c.navigate('./?n=4'+new URL(c.url).hash).catch(()=>{})}}

@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="referrer" content="no-referrer">
+<!-- 外へ出てよいのは国土地理院の写真だけ。ほかへは、つながらない -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://cyberjapandata.gsi.go.jp data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>座標へ歩く 試し v0.2</title>
+<style>
+:root{--n:#0b2433;--b:#0b4fc4;--o:#b83a00;--g:#0a6b38;--y:#ffc21a;--r:#b00020;--w:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--n);font-family:"BIZ UDPGothic","Noto Sans CJK JP","Noto Sans JP","Yu Gothic UI",sans-serif;font-weight:700;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#ue{display:flex;align-items:center;padding:6px 12px 4px;gap:8px;min-height:92px}
+#ue>div{flex:1;min-width:0}
+#iku{font-size:18px;white-space:nowrap}#kyori{font-size:46px;line-height:1.05;color:var(--o);white-space:nowrap}#kotoba{white-space:pre-line;font-size:16px;line-height:1.25;min-height:40px}#iku{overflow:hidden;text-overflow:ellipsis}
+#ya{width:78px;height:78px;flex:none}
+#obi{padding:5px 12px;font-size:17px;line-height:1.3;background:var(--y);color:#000}
+#obi.g{background:var(--g);color:#fff}#obi.r{background:var(--r);color:#fff}
+#chizu{flex:1;position:relative;min-height:90px;background:#eef2f4;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.mb{position:absolute;right:8px;width:52px;height:52px;border-radius:12px;border:2px solid var(--n);background:#fff;color:var(--n);font:700 26px sans-serif}
+#kita{font-size:15px;line-height:1.1}
+#moto{position:absolute;left:6px;bottom:24px;background:#fff;padding:1px 6px;font-size:13px;display:none}
+#chui{position:absolute;left:0;right:0;bottom:0;background:#fffffff0;font-size:13px;line-height:20px;text-align:center}
+#nashi{position:absolute;right:4px;bottom:22px;background:#fff;padding:0 5px;font-size:13px}
+#zen{left:6px;right:auto;top:60px;font-size:16px;padding:0;white-space:nowrap}
+#tm2{padding:0 12px 2px;font-size:13px;line-height:1.3;font-weight:400}
+#tsugi{display:none;margin:4px 8px 0;min-height:56px;font-size:19px}
+.ten{display:grid;grid-template-columns:1fr auto;gap:0 8px;width:100%;text-align:left;border:0;border-bottom:1px solid #9aa;background:#fff;color:var(--n);font:inherit;padding:8px 4px;min-height:60px}.ten b{font-size:19px}.ten i{font-style:normal;font-size:20px;color:var(--o);text-align:right}.ten u{text-decoration:none;font-size:15px;font-weight:400;grid-column:1/3}.ten.o{background:#ffe9dd}
+#shita{padding:5px 12px 3px;font-size:18px;line-height:1.32}
+#xy{font-size:21px;white-space:nowrap}#ll{font-size:14px;font-weight:400;white-space:nowrap}
+#taka{display:flex;gap:6px;padding:3px 8px}
+#taka button{flex:1;border:2px solid var(--n);border-radius:10px;background:#fff;color:var(--n);font:inherit;font-size:15px;padding:3px 4px;line-height:1.2;min-height:56px}
+#taka b{display:block;font-size:22px;color:var(--o);white-space:nowrap;letter-spacing:-.5px}
+#taka b.u{font-size:16px;font-weight:400;color:var(--n);letter-spacing:-.8px}
+#kagi{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 8px 8px}
+.k{min-height:54px;border:0;border-radius:12px;background:var(--b);color:#fff;font:inherit;font-size:17px;line-height:1.15;padding:4px}
+.k.o{background:var(--o)}.k.h{background:#3b4a54}.k.s{background:#fff;color:var(--n);border:2px solid var(--n)}.k.r{background:var(--r)}.k.g{background:var(--g)}
+#fuda{position:absolute;left:0;right:0;bottom:0;max-height:76%;overflow:auto;background:#fff;border-top:5px solid var(--n);border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));display:none;font-size:18px;line-height:1.45;box-shadow:0 -4px 18px #0005}
+#fuda.z{max-height:none;top:0;border-radius:0;border:0}
+#fuda h2{margin:0 0 6px;font-size:24px}#fuda p{margin:6px 0}
+#fuda .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}#fuda .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+#fuda .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+#fuda .w{width:100%;min-height:62px;font-size:21px;margin-top:10px}
+#fuda table{width:100%;border-collapse:collapse;font-size:17px}#fuda td,#fuda th{padding:4px 4px;border-bottom:1px solid #9aa;text-align:right;white-space:nowrap}#fuda td:first-child,#fuda th:first-child{text-align:left}
+#fuda input{width:100%;font:700 28px sans-serif;padding:8px;border:3px solid var(--n);border-radius:10px;color:var(--n);background:#fff}
+.sm{font-size:15px;font-weight:400}.ki{background:var(--y);color:#000;padding:8px 10px;border-radius:10px}.ak{background:var(--r);color:#fff;padding:8px 10px;border-radius:10px}
+@media (orientation:landscape) and (max-height:500px) and (min-width:600px){#app{display:grid;grid-template-columns:1fr 372px;grid-template-rows:auto auto auto 1fr auto}#chizu{grid-column:1;grid-row:1/5}#kagi{grid-column:1;grid-row:5}#ue{grid-column:2;grid-row:1}#obi{grid-column:2;grid-row:2}#shita{grid-column:2;grid-row:3}#taka{grid-column:2;grid-row:4;align-self:start}#tm2{grid-column:2;grid-row:5;font-size:12px}#ue{min-height:0;padding:2px 12px}#kyori{font-size:32px}#iku{font-size:16px}#kotoba{font-size:14px;min-height:35px}#ya{width:58px;height:58px}#obi{font-size:15px;padding:3px 12px}#shita{font-size:15px;line-height:1.25}#xy{font-size:18px}#ll{font-size:12px}#taka button{min-height:48px}#tsugi{grid-column:2;grid-row:5;z-index:1}}
+@media (max-height:680px) and (orientation:portrait){#kyori{font-size:36px}#ya{width:66px;height:66px}#shita{font-size:16px;line-height:1.25}#ll{font-size:13px}#tm2{font-size:12px}#tsugi{min-height:50px}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="ue"><div><div id="iku">行き先なし</div><div id="kyori">―</div><div id="kotoba">［ここを始点にする］を押す</div></div>
+  <svg id="ya" viewBox="-50 -50 100 100"><circle r="47" fill="#fff" stroke="#0b2433" stroke-width="4"/><path id="yap" d="M0,-38 L25,24 L0,10 L-25,24 Z" fill="#b83a00" visibility="hidden"/></svg></div>
+ <div id="obi">位置を待っています</div>
+ <div id="chizu"><canvas id="cv"></canvas>
+  <button class="mb" id="kita" style="top:8px">北を<br>上</button><button class="mb" id="hiro" style="top:66px">＋</button><button class="mb" id="sema" style="top:124px">－</button><button class="mb" id="zen">全部</button><div id="moto">写真：国土地理院</div><div id="nashi"></div><div id="chui">目安の案内。杭の位置出し・高さの管理に使わない</div></div>
+ <div id="shita"><div id="xy">X ―　Y ―</div><div id="sok">測点 ―</div><div id="tk">高さ ―</div><div id="ll">緯度 ―　経度 ―</div></div>
+ <div id="taka"><button id="t1"><span id="n1">表層の上まで</span><b id="d1">―</b></button><button id="t2"><span id="n2">掘る底まで</span><b id="d2">―</b></button></div>
+ <div id="tm2"></div>
+ <button class="k g" id="tsugi"></button>
+ <div id="kagi"><button class="k o" id="k1">ここを<br>始点にする</button><button class="k" id="k2">点の一覧<br>（近い順）</button><button class="k" id="k3">ここの数量</button>
+  <button class="k" id="k4">ここの地面の<br>高さを入れる</button><button class="k h" id="k5">写真を出す</button><button class="k h" id="k6">図面の層<br>ほか・消す</button></div>
+ <div id="fuda"></div><input type="file" id="fi" multiple style="display:none">
+</div>
+<script>
+'use strict';
+/* 写し：現場ナビ Codex 版 a_core.js（字のまま） */
+(function (root) {
+  'use strict';
+
+  const EPSILON = 1e-10;
+  const Z_TOLERANCE_M = 0.001;
+
+  function finiteNumber(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  function parseAttributes(tag) {
+    const attributes = {};
+    const re = /([\w:-]+)\s*=\s*"([^"]*)"/g;
+    let match;
+    while ((match = re.exec(tag))) attributes[match[1]] = match[2];
+    return attributes;
+  }
+
+  function attributeOf(text, name) {
+    const re = new RegExp(name + '\\s*=\\s*"([^"]*)"');
+    const match = re.exec(text);
+    return match ? match[1] : null;
+  }
+
+  function parseLandXml(text) {
+    if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new Error('DTDまたは実体宣言を含むXMLは読み込みません。');
+    const rootMatch = /<LandXML\b([^>]*)>/i.exec(text);
+    if (!rootMatch) throw new Error('LandXMLルート要素が見つかりません。');
+
+    const unitsTag = /<Metric\b([^>]*)>/i.exec(text);
+    const coordinateTag = /<CoordinateSystem\b([^>]*)>/i.exec(text);
+    const applicationTag = /<Application\b([^>]*)>/i.exec(text);
+    const alignmentCount = [...text.matchAll(/<Alignment\b/gi)].length;
+    const linearUnit = unitsTag ? attributeOf(unitsTag[1], 'linearUnit') : null;
+    if (linearUnit !== 'meter') throw new Error(`LandXMLの長さ単位はmeterだけを受け付けます（検出値: ${linearUnit || '未記載'}）。`);
+    const surfaceBlocks = [...text.matchAll(/<Surface\b([^>]*)>([\s\S]*?)<\/Surface>/gi)];
+    if (surfaceBlocks.length !== 1) throw new Error(`Surfaceは1面だけを受け付けます（検出数: ${surfaceBlocks.length}）。`);
+    const surfaceTag = surfaceBlocks[0];
+    const surfaceName = attributeOf(surfaceTag[1], 'name');
+    if (!surfaceName) throw new Error('TIN面名が見つかりません。');
+    const definitionTags = [...surfaceTag[2].matchAll(/<Definition\b([^>]*)>/gi)];
+    if (definitionTags.length !== 1 || attributeOf(definitionTags[0][1], 'surfType') !== 'TIN') {
+      throw new Error('TIN 1定義だけを受け付けます。');
+    }
+
+    const points = new Map();
+    const errors = [];
+    const notices = [];
+    const pointRe = /<P\b([^>]*)>([^<]+)<\/P>/gi;
+    let match;
+    while ((match = pointRe.exec(surfaceTag[2]))) {
+      const id = attributeOf(match[1], 'id');
+      const values = match[2].trim().split(/\s+/).map(finiteNumber);
+      if (!id || values.length !== 3 || values.some(v => v === null)) {
+        errors.push('点IDまたは座標が不正です。');
+        continue;
+      }
+      if (points.has(id)) {
+        errors.push(`点ID ${id} が重複しています。`);
+        continue;
+      }
+      // LandXML Point: northing, easting, elevation.
+      points.set(id, { id, north: values[0], east: values[1], z: values[2] });
+    }
+    if (points.size === 0) throw new Error('TIN点が見つかりません。');
+
+    const faces = [];
+    const seenFaces = new Set();
+    const faceRe = /<F\b[^>]*>([^<]+)<\/F>/gi;
+    while ((match = faceRe.exec(surfaceTag[2]))) {
+      const ids = match[1].trim().split(/\s+/);
+      if (ids.length !== 3 || ids.some(id => !points.has(id))) {
+        errors.push(`三角形の点参照が不正です: ${match[1].trim()}`);
+        continue;
+      }
+      const canonical = [...ids].sort().join('/');
+      if (seenFaces.has(canonical)) {
+        notices.push(`重複三角形を除外しました: ${canonical}`);
+        continue;
+      }
+      seenFaces.add(canonical);
+      const vertices = ids.map(id => points.get(id));
+      const twiceArea = signedTwiceArea(vertices[0], vertices[1], vertices[2]);
+      if (!Number.isFinite(twiceArea) || Math.abs(twiceArea) <= EPSILON) {
+        errors.push(`面積ゼロまたは無効な三角形を除外しました: ${ids.join(' ')}`);
+        continue;
+      }
+      faces.push({ ids, vertices, twiceArea });
+    }
+    if (faces.length === 0) throw new Error('有効なTIN三角形が見つかりません。');
+
+    const pointValues = [...points.values()];
+    return {
+      meta: {
+        version: attributeOf(rootMatch[1], 'version'),
+        date: attributeOf(rootMatch[1], 'date'),
+        surfaceName,
+        linearUnit,
+        horizontalDatum: coordinateTag ? attributeOf(coordinateTag[1], 'horizontalDatum') : null,
+        verticalDatum: coordinateTag ? attributeOf(coordinateTag[1], 'verticalDatum') : null,
+        coordinateSystem: coordinateTag ? attributeOf(coordinateTag[1], 'horizontalCoordinateSystemName') : null,
+        application: applicationTag ? attributeOf(applicationTag[1], 'name') : null,
+        applicationVersion: applicationTag ? attributeOf(applicationTag[1], 'version') : null,
+        alignmentCount
+      },
+      points,
+      faces,
+      errors,
+      notices,
+      bounds: {
+        eastMin: Math.min(...pointValues.map(p => p.east)), eastMax: Math.max(...pointValues.map(p => p.east)),
+        northMin: Math.min(...pointValues.map(p => p.north)), northMax: Math.max(...pointValues.map(p => p.north)),
+        zMin: Math.min(...pointValues.map(p => p.z)), zMax: Math.max(...pointValues.map(p => p.z))
+      }
+    };
+  }
+
+  function parseAlignmentXml(text) {
+    if (/<!DOCTYPE|<!ENTITY/i.test(text)) throw new Error('DTDまたは実体宣言を含むXMLは読み込みません。');
+    if (/<(?:[\w-]+:)?TSFormControlData\b/i.test(text) || /<RoadGmxml\b/i.test(text)) return parseRoadGmAlignment(text);
+    if (!/<LandXML\b/i.test(text)) throw new Error('LandXMLルート要素が見つかりません。');
+    const metric = /<Metric\b([^>]*)>/i.exec(text);
+    const unit = metric ? attributeOf(metric[1], 'linearUnit') : null;
+    if (unit !== 'meter') throw new Error(`基本線形XMLの長さ単位はmeterだけを受け付けます（検出値: ${unit || '未記載'}）。`);
+    const alignments = [...text.matchAll(/<Alignment\b([^>]*)>([\s\S]*?)<\/Alignment>/gi)];
+    if (alignments.length !== 1) throw new Error(`Alignmentは1件だけを受け付けます（検出数: ${alignments.length}）。`);
+    const body = alignments[0][2];
+    if (/<(?:Spiral|StaEquation|StationEquation)\b/i.test(body)) throw new Error('SpiralまたはStaEquationを含む線形は未対応です。');
+    const coordGeom = /<CoordGeom\b[^>]*>([\s\S]*?)<\/CoordGeom>/i.exec(body);
+    if (!coordGeom) throw new Error('CoordGeomが見つかりません。');
+    const stripped = coordGeom[1].replace(/<(?:Line|Curve)\b[^>]*>[\s\S]*?<\/(?:Line|Curve)>/gi, '').trim();
+    if (/<[A-Za-z]/.test(stripped)) throw new Error('CoordGeomにLine/Curve以外の未対応要素があります。');
+    const staStartText = attributeOf(alignments[0][1], 'staStart');
+    if (!staStartText?.trim() || !Number.isFinite(Number(staStartText))) throw new Error('AlignmentのstaStartが未記載または不正です。');
+    const segments = []; let station = Number(staStartText), previousEnd = null;
+    const parsePoint = (source, tag) => { const m = new RegExp(`<${tag}>([^<]+)<\\/${tag}>`, 'i').exec(source); if (!m) throw new Error(`${tag}がありません。`); const v=m[1].trim().split(/\s+/).map(Number); if(v.length<2||v.some(n=>!Number.isFinite(n))) throw new Error(`${tag}座標が不正です。`); return {north:v[0],east:v[1]}; };
+    for (const m of coordGeom[1].matchAll(/<(Line|Curve)\b([^>]*)>([\s\S]*?)<\/\1>/gi)) {
+      const type=m[1], attrs=parseAttributes(m[2]), start=parsePoint(m[3],'Start'), end=parsePoint(m[3],'End');
+      if(previousEnd && Math.hypot(start.north-previousEnd.north,start.east-previousEnd.east)>0.001) throw new Error('線形要素の端点が連続していません。');
+      let length, center=null, radius=null, rotation=null, startAngle=null, sweep=null;
+      if(type.toLowerCase()==='line'){length=Math.hypot(end.north-start.north,end.east-start.east);}
+      else { center=parsePoint(m[3],'Center'); radius=Number(attrs.radius); rotation=(attrs.rot||'').toLowerCase(); if(!Number.isFinite(radius)||radius<=0||!['cw','ccw'].includes(rotation)) throw new Error('Curveのradiusまたはrotが不正です。'); const rs=Math.hypot(start.north-center.north,start.east-center.east),re=Math.hypot(end.north-center.north,end.east-center.east); if(Math.abs(rs-radius)>0.001||Math.abs(re-radius)>0.001) throw new Error('Curveの端点と半径が整合しません。'); startAngle=Math.atan2(start.north-center.north,start.east-center.east); const endAngle=Math.atan2(end.north-center.north,end.east-center.east); sweep=rotation==='ccw'?(endAngle-startAngle+Math.PI*2)%(Math.PI*2):(startAngle-endAngle+Math.PI*2)%(Math.PI*2); if(sweep<=0) throw new Error('Curveの円弧長が0です。'); length=radius*sweep; }
+      if (!(length > 0)) throw new Error('長さ0の線形要素は読み込みません。');
+      if(attrs.length!==undefined && (!Number.isFinite(Number(attrs.length))||Math.abs(Number(attrs.length)-length)>Math.max(0.01,length*1e-6))) throw new Error(`${type}のlengthが座標計算値と整合しません。`);
+      segments.push({type,start,end,center,radius,rotation,startAngle,sweep,stationStart:station,stationEnd:station+length,length}); station+=length; previousEnd=end;
+    }
+    if(!segments.length) throw new Error('LineまたはCurveが見つかりません。');
+    const declaredLength = attributeOf(alignments[0][1], 'length');
+    if (declaredLength !== null && (!declaredLength.trim() || !Number.isFinite(Number(declaredLength)) || Math.abs(Number(declaredLength)-(station-Number(staStartText))) > 0.01)) throw new Error('Alignmentのlengthが要素の合計と整合しません。');
+    return {format:'LandXML',name:attributeOf(alignments[0][1],'name')||'名称未記載',staStart:Number(staStartText),segments,stationEnd:station,stationInterval:null,stations:[]};
+  }
+
+  function parseRoadGmAlignment(text) {
+    const root = /<([\w-]+:)?(TSFormControlData|RoadGmxml)\b/i.exec(text);
+    if (!root) throw new Error('対応する基本線形XMLまたは道路中心線形XMLではありません。');
+    const alignmentTags = [...text.matchAll(/<(?:[\w-]+:)?Alignment\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?Alignment>/gi)];
+    if (alignmentTags.length !== 1) throw new Error('Alignmentは1件だけを受け付けます。');
+    const alignmentTag = alignmentTags[0];
+    if (!alignmentTag) throw new Error('Alignmentが見つかりません。');
+    const horizontal = /<(?:[\w-]+:)?Horizontal\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?Horizontal>/i.exec(alignmentTag[2]);
+    if (!horizontal) throw new Error('Horizontalが見つかりません。');
+    if (/<(?:[\w-]+:)?(?:Spiral|StaEquation)\b/i.test(horizontal[2])) throw new Error('SpiralまたはStaEquationを含む線形は未対応です。');
+    const equations = [...horizontal[2].matchAll(/<(?:[\w-]+:)?StationEquation\b[^>]*>([\s\S]*?)<\/(?:[\w-]+:)?StationEquation>/gi)];
+    if (equations.length > 1 || equations.some(m => m[1].replace(/<(?:[\w-]+:)?Interval\b[^>]*\/>/gi,'').trim())) throw new Error('StationEquationの距離不連続は未対応です。');
+    const intervalTag = /<(?:[\w-]+:)?Interval\b([^>]*)\/>/i.exec(horizontal[2]);
+    const stationInterval = intervalTag ? Number(attributeOf(intervalTag[1],'Main')) : null;
+    if (intervalTag && !(stationInterval > 0 && Number.isFinite(stationInterval))) throw new Error('Interval Mainが不正です。');
+    const staText = attributeOf(horizontal[1], 'CumulativeDist');
+    if (!staText?.trim() || !Number.isFinite(Number(staText))) throw new Error('HorizontalのCumulativeDistが未記載または不正です。');
+    const pointMap = new Map();
+    for (const m of horizontal[2].matchAll(/<(?:[\w-]+:)?ElementPnt\b([^>]*)\/>/gi)) { const a=parseAttributes(m[1]),n=Number(a.x),e=Number(a.y); if(!a.Name||!a.x?.trim()||!a.y?.trim()||!Number.isFinite(n)||!Number.isFinite(e)||pointMap.has(a.Name)) throw new Error('ElementPntの点名・座標が不正または重複しています。'); pointMap.set(a.Name,{north:n,east:e}); }
+    const segments=[]; let station=Number(staText), previousEnd=null;
+    for (const m of horizontal[2].matchAll(/<(?:[\w-]+:)?GmElement\b([^>]*)>([\s\S]*?)<\/(?:[\w-]+:)?GmElement>/gi)) {
+      const a=parseAttributes(m[1]), start=pointMap.get(a.StartElementPnt), end=pointMap.get(a.EndElementPnt); if(!start||!end) throw new Error('GmElementの端点参照が不正です。');
+      if(previousEnd&&Math.hypot(start.north-previousEnd.north,start.east-previousEnd.east)>0.001) throw new Error('GmElementの端点が連続していません。');
+      const line=/<(?:[\w-]+:)?Line\b([^>]*)\/>/i.exec(m[2]), curve=/<(?:[\w-]+:)?Curve\b([^>]*)\/>/i.exec(m[2]); if(!line&&!curve) throw new Error('GmElementにLine/Curve以外の未対応要素があります。');
+      if(curve) throw new Error('RoadGM Curveは実構造未確認のため未対応です。');
+      if (m[2].replace(/<(?:[\w-]+:)?Line\b[^>]*\/>/gi,'').trim()) throw new Error('GmElementにLine以外の未対応要素があります。');
+      const length=Math.hypot(end.north-start.north,end.east-start.east),declared=Number(attributeOf(line[1],'Length')); if(!Number.isFinite(declared)||Math.abs(declared-length)>0.01) throw new Error('LineのLengthが端点計算値と整合しません。');
+      if (!(length > 0)) throw new Error('長さ0の線形要素は読み込みません。');
+      segments.push({type:'Line',start,end,center:null,radius:null,rotation:null,startAngle:null,sweep:null,stationStart:station,stationEnd:station+length,length}); station+=length; previousEnd=end;
+    }
+    if(!segments.length) throw new Error('GmElementのLine/Curveが見つかりません。');
+    const lengthText=attributeOf(horizontal[1],'Length');
+    if (!lengthText?.trim()||!Number.isFinite(Number(lengthText))||Math.abs(Number(lengthText)-(station-Number(staText)))>0.01) throw new Error('HorizontalのLengthが端点計算値と整合しません。');
+    const stations=[];
+    for(const m of horizontal[2].matchAll(/<(?:[\w-]+:)?IntermediatePnt\b([^>]*)\/>/gi)) {
+      const a=parseAttributes(m[1]),distance=Number(a.CumulativeDist);
+      if(!a.CumulativeDist?.trim()||!Number.isFinite(distance)||distance<Number(staText)-0.001||distance>station+0.001) throw new Error('IntermediatePntの測点範囲が不正です。');
+      stations.push({name:a.Name||String(distance),station:Math.max(Number(staText),Math.min(station,distance)),declaredStation:distance});
+    }
+    const crs=/<(?:[\w-]+:)?CRS\b([^>]*)>/i.exec(text); return {format:root[2],name:attributeOf(alignmentTag[1],'Name')||'名称未記載',staStart:Number(staText),segments,stationEnd:station,declaredLength:Number(lengthText),stationInterval,stations,stationBaseNumber:attributeOf(horizontal[1],'StartStationNO')?.trim()?Number(attributeOf(horizontal[1],'StartStationNO')):null,stationBaseAdd:attributeOf(horizontal[1],'StartAddDist')?.trim()?Number(attributeOf(horizontal[1],'StartAddDist')):null,coordinateSystem:crs?attributeOf(crs[1],'CRSName'):null};
+  }
+
+  function alignmentPointAt(alignment, station) {
+    if(!Number.isFinite(station)||station<alignment.staStart-EPSILON||station>alignment.stationEnd+EPSILON) return {status:'OUT_OF_RANGE'};
+    const segment=alignment.segments.find(s=>station<=s.stationEnd+EPSILON)||alignment.segments.at(-1), t=Math.max(0,Math.min(1,(station-segment.stationStart)/segment.length));
+    if(segment.type.toLowerCase()==='line') return {status:'OK',north:segment.start.north+(segment.end.north-segment.start.north)*t,east:segment.start.east+(segment.end.east-segment.start.east)*t,station,segment};
+    const angle=segment.startAngle+(segment.rotation==='ccw'?1:-1)*segment.sweep*t;
+    return {status:'OK',north:segment.center.north+segment.radius*Math.sin(angle),east:segment.center.east+segment.radius*Math.cos(angle),station,segment};
+  }
+
+  function signedTwiceArea(a, b, c) {
+    return (b.east - a.east) * (c.north - a.north) - (c.east - a.east) * (b.north - a.north);
+  }
+
+  // E/N right-handed plane. Signed offset is positive to the right of increasing station.
+  function alignmentNearestPoint(alignment, north, east) {
+    if (!alignment?.segments?.length || !Number.isFinite(north) || !Number.isFinite(east)) return {status:'INVALID_INPUT'};
+    const TOL=0.001, GEOM_TOL=1e-7, candidates=[];
+    const push=(segment,index,along,centerAmbiguous=false)=>{
+      const distanceAlong=Math.max(0,Math.min(segment.length,along));
+      const station=segment.stationStart+distanceAlong;
+      let foot,tangent;
+      if(segment.type.toLowerCase()==='line'){
+        tangent={east:(segment.end.east-segment.start.east)/segment.length,north:(segment.end.north-segment.start.north)/segment.length};
+        foot={east:segment.start.east+tangent.east*distanceAlong,north:segment.start.north+tangent.north*distanceAlong};
+      }else{
+        const dir=segment.rotation==='ccw'?1:-1,angle=segment.startAngle+dir*distanceAlong/segment.radius;
+        foot={east:segment.center.east+segment.radius*Math.cos(angle),north:segment.center.north+segment.radius*Math.sin(angle)};
+        tangent={east:-dir*Math.sin(angle),north:dir*Math.cos(angle)};
+      }
+      const de=east-foot.east,dn=north-foot.north;
+      candidates.push({station,foot,tangent,segmentIndex:index,distance:Math.hypot(de,dn),offset:de*tangent.north-dn*tangent.east,longitudinal:de*tangent.east+dn*tangent.north,centerAmbiguous});
+    };
+    alignment.segments.forEach((segment,index)=>{
+      if(segment.type.toLowerCase()==='line'){
+        const te=(segment.end.east-segment.start.east)/segment.length,tn=(segment.end.north-segment.start.north)/segment.length;
+        push(segment,index,(east-segment.start.east)*te+(north-segment.start.north)*tn);
+      }else{
+        const de=east-segment.center.east,dn=north-segment.center.north,r=Math.hypot(de,dn);
+        if(r<GEOM_TOL){push(segment,index,segment.length/2,true);return;}
+        const angle=Math.atan2(dn,de),dir=segment.rotation==='ccw'?1:-1;
+        let sweep=((dir*(angle-segment.startAngle))%(2*Math.PI)+2*Math.PI)%(2*Math.PI);
+        if(2*Math.PI-sweep<GEOM_TOL/segment.radius)sweep=0;
+        if(sweep<=segment.sweep+GEOM_TOL/segment.radius)push(segment,index,sweep*segment.radius);
+        else {push(segment,index,0);push(segment,index,segment.length);}
+      }
+    });
+    const bestDistance=Math.min(...candidates.map(c=>c.distance));
+    const near=candidates.filter(c=>c.distance<=bestDistance+TOL).sort((a,b)=>a.distance-b.distance);
+    const unique=[];
+    for(const c of near){
+      if(!unique.some(p=>Math.abs(p.station-c.station)<GEOM_TOL && Math.hypot(p.foot.east-c.foot.east,p.foot.north-c.foot.north)<GEOM_TOL && (c.distance<GEOM_TOL || Math.hypot(p.tangent.east-c.tangent.east,p.tangent.north-c.tangent.north)<GEOM_TOL)))unique.push(c);
+    }
+    // Never pick one branch arbitrarily at intersections, close parallel branches or arc centers.
+    if(unique.some(c=>c.centerAmbiguous)||unique.length!==1)return {status:'AMBIGUOUS',candidateCount:unique.length,distance:bestDistance};
+    const c=unique[0];
+    if(Math.abs(c.longitudinal)>GEOM_TOL){
+      const atStart=Math.abs(c.station-alignment.staStart)<GEOM_TOL,atEnd=Math.abs(c.station-alignment.stationEnd)<GEOM_TOL;
+      return {status:'OUT_OF_RANGE',reason:atStart||atEnd?'END_SECTION':'NO_PERPENDICULAR',overrun:Math.abs(c.longitudinal)};
+    }
+    return {...c,status:'OK',offset:Math.abs(c.offset)<GEOM_TOL?0:c.offset,side:Math.abs(c.offset)<GEOM_TOL?'CENTER':c.offset>0?'RIGHT':'LEFT'};
+  }
+
+  function alignmentStationLabel(alignment,station) {
+    if(!Number.isFinite(station))return null;
+    const interval=alignment.stationInterval;
+    if(!(interval>0)||!Number.isFinite(alignment.stationBaseNumber)||!Number.isFinite(alignment.stationBaseAdd))return null;
+    const chain=Math.round((alignment.stationBaseNumber*interval+alignment.stationBaseAdd+station-alignment.staStart)*1000)/1000;
+    let number=Math.floor(chain/interval),remainder=chain-number*interval;
+    if(interval-remainder<.0005){number++;remainder=0;}
+    return `NO.${number}${Math.abs(remainder)<.0005?'':'+'+format(remainder)}`;
+  }
+
+  function alignmentOffsetPoint(alignment,input) {
+    const fail=(status,message)=>({status,message});
+    if(!alignment?.segments?.length)return fail('NO_ALIGNMENT','先に基本線形XMLを読み込んでください。');
+    const numeric=v=>(typeof v==='number'||typeof v==='string')&&String(v).trim()!==''&&Number.isFinite(Number(v));
+    let station;
+    if(input.mode==='number'){
+      const interval=alignment.stationInterval;
+      if(!(interval>0)||!Number.isFinite(alignment.stationBaseNumber)||!Number.isFinite(alignment.stationBaseAdd))return fail('NO_STATION_BASE','XMLに測点間隔・起点番号・起点追加距離がありません。累加距離で指定してください。');
+      if(!numeric(input.number)||!Number.isSafeInteger(Number(input.number))||!numeric(input.add)||Number(input.add)<0)return fail('INVALID_INPUT','NO.は整数、追加距離は0以上の数値を入力してください。空欄は使えません。');
+      station=alignment.staStart+(Number(input.number)-alignment.stationBaseNumber)*interval+Number(input.add)-alignment.stationBaseAdd;
+    }else if(input.mode==='distance'){
+      if(!numeric(input.station))return fail('INVALID_INPUT','累加距離（m）を空欄にせず数値で入力してください。');
+      station=Number(input.station);
+    }else return fail('INVALID_INPUT','入力方法を選んでください。');
+    if(!['CENTER','LEFT','RIGHT'].includes(input.side)||!numeric(input.offset)||Number(input.offset)<0)return fail('INVALID_INPUT','左右を選び、離れ（m）に0以上の数値を入力してください。');
+    if(input.side==='CENTER'&&Number(input.offset)!==0)return fail('INVALID_INPUT','中心線を選ぶ場合は離れを0 mにしてください。');
+    if(!Number.isFinite(station)||station<alignment.staStart||station>alignment.stationEnd)return fail('OUT_OF_RANGE','指定した測点・累加距離は線形範囲外です。');
+    const foot=alignmentPointAt(alignment,station),s=foot.segment;
+    let tangent;
+    if(s.type.toLowerCase()==='line')tangent={north:(s.end.north-s.start.north)/s.length,east:(s.end.east-s.start.east)/s.length};
+    else {const dir=s.rotation==='ccw'?1:-1,angle=s.startAngle+dir*(station-s.stationStart)/s.radius;tangent={north:dir*Math.cos(angle),east:-dir*Math.sin(angle)};}
+    const offset=Number(input.offset)*(input.side==='LEFT'?-1:1),north=foot.north-tangent.east*offset,east=foot.east+tangent.north*offset;
+    const inverse=alignmentNearestPoint(alignment,north,east);
+    // Keep forward/manual results consistent with click-based station and offset results.
+    if(inverse.status!=='OK'||Math.abs(inverse.station-station)>1e-6||Math.abs(inverse.offset-offset)>1e-6)return fail('AMBIGUOUS','指定位置は他の線形要素と競合、または円弧中心を超えます。測点・左右離れが一意に一致しないため登録できません。');
+    return {status:'OK',north,east,station,offset,inverse:{...inverse,station,offset,side:offset===0?'CENTER':offset>0?'RIGHT':'LEFT'}};
+  }
+
+  function manualTinPosition(tin,north,east) {
+    if(tin.errors?.length)return {status:'INVALID_TIN'};
+    const original=interpolate(tin,north,east);
+    if(original.status!=='OUTSIDE_TIN')return {...original,north,east,correctionDistance:0};
+    // Topological boundary edges include hole rims. Shared internal edges are excluded.
+    const edges=new Map();
+    for(const face of tin.faces)for(let i=0;i<3;i++){
+      const a=face.vertices[i],b=face.vertices[(i+1)%3],key=JSON.stringify([a.id,b.id].sort());
+      const edge=edges.get(key)||{a,b,count:0};edge.count++;edges.set(key,edge);
+    }
+    if([...edges.values()].some(e=>e.count>2))return {status:'INVALID_TIN'};
+    const candidates=[];
+    for(const edge of edges.values())if(edge.count===1){
+      const {a,b}=edge,dn=b.north-a.north,de=b.east-a.east,length2=dn*dn+de*de;
+      if(!Number.isFinite(length2)||length2===0)return {status:'INVALID_TIN'};
+      const t=Math.max(0,Math.min(1,((north-a.north)*dn+(east-a.east)*de)/length2));
+      const n=a.north+t*dn,e=a.east+t*de,distance=Math.hypot(n-north,e-east);
+      if(distance<=0.001)candidates.push({north:n,east:e,correctionDistance:distance});
+    }
+    if(!candidates.length)return {...original,north,east,correctionDistance:0};
+    candidates.sort((a,b)=>a.correctionDistance-b.correctionDistance);
+    const best=candidates[0],ties=candidates.filter(p=>p.correctionDistance-best.correctionDistance<=1e-9);
+    if(ties.some(p=>Math.hypot(p.north-best.north,p.east-best.east)>1e-8))return {status:'AMBIGUOUS_BOUNDARY'};
+    // Reinterpolate at the actual boundary XY; never extrapolate Z at the original point.
+    const z=interpolate(tin,best.north,best.east);
+    return z.status==='OK'?{...z,...best,original:{north,east}}:{status:z.status};
+  }
+
+  function projectTinView(point,origin) {
+    // Orthonormal camera: azimuth 30 degrees, elevation +35 degrees, screen Y downward.
+    const a=Math.PI/6,h=35*Math.PI/180,e=point.east-origin.east,n=point.north-origin.north,z=point.z-origin.z;
+    return {x:Math.cos(a)*e-Math.sin(a)*n,
+      y:-Math.sin(a)*Math.sin(h)*e-Math.cos(a)*Math.sin(h)*n-Math.cos(h)*z,
+      depth:-Math.sin(a)*Math.cos(h)*e-Math.cos(a)*Math.cos(h)*n+Math.sin(h)*z};
+  }
+
+  function interpolate(tin, north, east) {
+    if (!Number.isFinite(north) || !Number.isFinite(east)) return { status: 'INVALID_INPUT' };
+    const candidates = [];
+    for (const face of tin.faces) {
+      const [a, b, c] = face.vertices;
+      const denom = face.twiceArea;
+      const u = ((b.north - c.north) * (east - c.east) + (c.east - b.east) * (north - c.north)) / denom;
+      const v = ((c.north - a.north) * (east - c.east) + (a.east - c.east) * (north - c.north)) / denom;
+      const w = 1 - u - v;
+      if (u >= -EPSILON && v >= -EPSILON && w >= -EPSILON) {
+        candidates.push({ z: u * a.z + v * b.z + w * c.z, boundary: u <= EPSILON || v <= EPSILON || w <= EPSILON });
+      }
+    }
+    if (candidates.length === 0) return { status: 'OUTSIDE_TIN', candidates: 0 };
+    const zMin = Math.min(...candidates.map(c => c.z));
+    const zMax = Math.max(...candidates.map(c => c.z));
+    if (zMax - zMin > Z_TOLERANCE_M) return { status: 'AMBIGUOUS_Z', candidates: candidates.length, zMin, zMax };
+    return {
+      status: 'OK',
+      z: candidates.reduce((sum, c) => sum + c.z, 0) / candidates.length,
+      candidates: candidates.length,
+      onBoundary: candidates.some(c => c.boundary)
+    };
+  }
+
+  function parseDxf(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+    const header = {};
+    const draw = { lines: [], points: [], circles: [], arcs: [], texts: [] };
+    const entityCounts = {};
+    const layerDefinitions = {};
+    for (let j = 0; j + 1 < lines.length; j += 2) {
+      if (lines[j].trim() !== '0' || lines[j + 1].trim() !== 'LAYER') continue;
+      const values = {};
+      for (j += 2; j + 1 < lines.length && lines[j].trim() !== '0'; j += 2) values[lines[j].trim()] = lines[j + 1].trim();
+      if (values['2']) {
+        const color = Number(values['62']); const flags = Number(values['70']) || 0;
+        layerDefinitions[values['2']] = { color, flags, off: color < 0, frozen: (flags & 1) !== 0 };
+      }
+      j -= 2;
+    }
+    let section = '';
+    let headerName = null;
+    let entity = null;
+    let polyline = null;
+
+    function commitEntity() {
+      if (!entity) return;
+      const v = entity.values;
+      const layer = v['8'] || '0';
+      const number = code => finiteNumber(v[code]);
+      const x = number('10'), y = number('20');
+      if (entity.type === 'LINE' && x !== null && y !== null && number('11') !== null && number('21') !== null) {
+        draw.lines.push({ x1: x, y1: y, x2: number('11'), y2: number('21'), layer });
+      } else if (entity.type === 'POINT' && x !== null && y !== null) {
+        draw.points.push({ x, y, layer });
+      } else if (entity.type === 'CIRCLE' && x !== null && y !== null && number('40') !== null) {
+        draw.circles.push({ x, y, r: number('40'), layer });
+      } else if (entity.type === 'ARC' && x !== null && y !== null && number('40') !== null) {
+        draw.arcs.push({ x, y, r: number('40'), start: number('50') || 0, end: number('51') || 360, layer });
+      } else if (entity.type === 'TEXT' && x !== null && y !== null && v['1'] !== undefined) {
+        draw.texts.push({ x, y, text: v['1'], height: number('40') || 2.5, rotation: number('50') || 0, layer });
+      } else if (entity.type === 'VERTEX' && x !== null && y !== null && polyline) {
+        polyline.points.push({ x, y });
+      }
+    }
+
+    for (let i = 0; i + 1 < lines.length; i += 2) {
+      const code = lines[i].trim();
+      const value = lines[i + 1].trim();
+      if (code === '0' && value === 'SECTION') {
+        section = (lines[i + 3] || '').trim();
+        continue;
+      }
+      if (code === '0' && value === 'ENDSEC') { commitEntity(); entity = null; section = ''; continue; }
+      if (section === 'HEADER') {
+        if (code === '9') { headerName = value; header[headerName] = {}; }
+        else if (headerName) header[headerName][code] = value;
+        continue;
+      }
+      if (section !== 'ENTITIES') continue;
+      if (code === '0') {
+        commitEntity();
+        if (value === 'POLYLINE') polyline = { layer: null, points: [] };
+        if (value === 'SEQEND' && polyline && polyline.points.length > 1) {
+          for (let p = 1; p < polyline.points.length; p++) draw.lines.push({ x1: polyline.points[p - 1].x, y1: polyline.points[p - 1].y, x2: polyline.points[p].x, y2: polyline.points[p].y, layer: polyline.layer || '0' });
+          polyline = null;
+        }
+        entityCounts[value] = (entityCounts[value] || 0) + 1;
+        entity = { type: value, values: {} };
+      } else if (entity) {
+        entity.values[code] = value;
+      }
+      if (entity && entity.type === 'POLYLINE' && polyline && code === '8') polyline.layer = value;
+    }
+    commitEntity();
+    const all = [...draw.lines.flatMap(line => [{ x: line.x1, y: line.y1 }, { x: line.x2, y: line.y2 }]), ...draw.points];
+    if (all.length === 0) throw new Error('表示可能なDXF座標を読み取れませんでした。');
+    const insunits = header.$INSUNITS?.['70'];
+    if (insunits && insunits !== '6') throw new Error(`DXFの$INSUNITS=${insunits}はmeterとして扱えません。`);
+    return {
+      header,
+      draw,
+      entityCounts,
+      layers: [...new Set([...draw.lines, ...draw.points, ...draw.circles, ...draw.arcs, ...draw.texts].map(item => item.layer || '0'))].sort(),
+      layerDefinitions,
+      unit: insunits === '6' ? 'meter' : 'unknown',
+      bounds: { xMin: Math.min(...all.map(p => p.x)), xMax: Math.max(...all.map(p => p.x)), yMin: Math.min(...all.map(p => p.y)), yMax: Math.max(...all.map(p => p.y)) }
+    };
+  }
+
+  function prepareInput(dxfText, xmlText) {
+    // Both parsers complete before a caller can replace its visible state.
+    const tin = parseLandXml(xmlText);
+    const dxf = parseDxf(dxfText);
+    return { tin, dxf };
+  }
+
+  function validatePoint(point, strictName) {
+    if (!point || !Number.isFinite(point.north) || !Number.isFinite(point.east) || !Number.isFinite(point.z)) throw new Error('出力点のN/E/Zが不正です。');
+    if (strictName && !/^[A-Za-z0-9_.-]{1,32}$/.test(point.name || '')) throw new Error('SIMA点名は英数字・._-の32文字以内にしてください。');
+  }
+
+  function csvEscape(value) {
+    const text = String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  function csv(points) {
+    points.forEach(point => validatePoint(point, false));
+    return ['点名,X,Y,Z', ...points.map(p => [csvEscape(p.name), format(p.north), format(p.east), format(p.z)].join(','))].join('\r\n') + '\r\n';
+  }
+
+  function sima(points) {
+    const rows = ['G00,04,20260922,', 'Z01,,', 'A00,'];
+    points.forEach((p, i) => { validatePoint(p, true); rows.push(`A01,${String(i + 1).padStart(5, ' ')},${p.name},${format(p.north)},${format(p.east)},${format(p.z)},`); });
+    rows.push('A99,', 'G99,');
+    return rows.join('\r\n') + '\r\n';
+  }
+
+  function parseCsv(text) {
+    const rows = [];
+    for (const line of text.trim().split(/\r?\n/).slice(1)) {
+      const fields = []; let value = ''; let quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const char = line[i];
+        if (char === '"' && quoted && line[i + 1] === '"') { value += '"'; i++; }
+        else if (char === '"') quoted = !quoted;
+        else if (char === ',' && !quoted) { fields.push(value); value = ''; }
+        else value += char;
+      }
+      fields.push(value);
+      if (fields.length !== 4) throw new Error('CSV列数が不正です。');
+      rows.push({ name: fields[0], north: Number(fields[1]), east: Number(fields[2]), z: Number(fields[3]) });
+    }
+    return rows;
+  }
+
+  function parseSima(text) {
+    return text.split(/\r?\n/).filter(line => line.startsWith('A01,')).map(line => {
+      const fields = line.split(',');
+      if (fields.length < 6) throw new Error('SIMA A01が不正です。');
+      return { name: fields[2], north: Number(fields[3]), east: Number(fields[4]), z: Number(fields[5]) };
+    });
+  }
+
+  function arcSpanDegrees(start, end) {
+    const s = ((Number(start) % 360) + 360) % 360;
+    const e = ((Number(end) % 360) + 360) % 360;
+    return (e - s + 360) % 360;
+  }
+
+  function restoreProject(text) {
+    let project;
+    try { project = JSON.parse(text); } catch (_) { throw new Error('プロジェクト保存ファイルがJSONとして読めません。'); }
+    if (!project || project.format !== 'heizumen-3d-navi-project' || ![1, 2, 3].includes(project.version)) throw new Error('この試作で保存したプロジェクト形式ではありません。');
+    if (typeof project.dxfText !== 'string' || typeof project.xmlText !== 'string' || !Array.isArray(project.points)) throw new Error('プロジェクトの入力または登録点が不足しています。');
+    const next = prepareInput(project.dxfText, project.xmlText);
+    if (next.tin.errors.length) throw new Error(`プロジェクトのLandXMLに不正な面があります: ${next.tin.errors[0]}`);
+    const names = new Set();
+    const points = project.points.map(point => ({ name: String(point.name || ''), north: Number(point.north), east: Number(point.east), z: Number(point.z) }));
+    for (const point of points) {
+      validatePoint(point, true);
+      if (names.has(point.name)) throw new Error(`プロジェクト内で点名が重複しています: ${point.name}`);
+      names.add(point.name);
+      const calculated = interpolate(next.tin, point.north, point.east);
+      if (calculated.status !== 'OK' || Math.abs(calculated.z - point.z) > Z_TOLERANCE_M) throw new Error(`登録点 ${point.name} が入力TINと整合しません。`);
+    }
+    const visibleLayers = project.version >= 2 && Array.isArray(project.visibleLayers) ? project.visibleLayers.filter(layer => next.dxf.layers.includes(layer)) : next.dxf.layers;
+    const alignmentText = project.version === 3 && typeof project.alignmentText === 'string' ? project.alignmentText : null;
+    const alignment = alignmentText ? parseAlignmentXml(alignmentText) : null;
+    return { ...next, points, dxfText: project.dxfText, xmlText: project.xmlText, visibleLayers, alignmentText, alignment };
+  }
+
+  function format(value) { return Number(value).toFixed(3); }
+
+  const api = { EPSILON, Z_TOLERANCE_M, parseLandXml, parseAlignmentXml, alignmentPointAt, alignmentNearestPoint, alignmentStationLabel, alignmentOffsetPoint, manualTinPosition, projectTinView, parseDxf, prepareInput, interpolate, csv, sima, parseCsv, parseSima, restoreProject, arcSpanDegrees, validatePoint, format };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.NavCore = api;
+}(typeof window !== 'undefined' ? window : globalThis));
+
+/* 写し：現場ナビ統合版 9 月 src/core.js の parseDxf（字のまま） */
+const Core9=(()=>{
+function parseDxf(text) {
+  const L = String(text).split(/\r?\n/), paths = [], texts = [], layers = new Set();
+  let i = 0; while (i + 1 < L.length && !(L[i].trim() === '2' && L[i + 1].trim() === 'ENTITIES')) i++;
+  i += 2;
+  let cur = null, poly = null;
+  const flush = () => {
+    if (!cur) return; const g = cur; cur = null; if (g.type !== 'VERTEX') layers.add(g.layer);
+    if (g.type === 'LINE') paths.push({ layer: g.layer, pts: [{ e: g[10], n: g[20] }, { e: g[11], n: g[21] }] });
+    else if (g.type === 'LWPOLYLINE' && g.v.length > 1) { const p = g.v.map(v => ({ e: v[0], n: v[1] })); if (g[70] & 1) p.push(p[0]); paths.push({ layer: g.layer, pts: p }); }
+    else if (g.type === 'ARC' || g.type === 'CIRCLE') { const a0 = g.type === 'ARC' ? g[50] : 0; let a1 = g.type === 'ARC' ? g[51] : 360; if (a1 <= a0) a1 += 360; const k = Math.max(8, Math.ceil((a1 - a0) / 10)), p = []; for (let j = 0; j <= k; j++) { const t = (a0 + (a1 - a0) * j / k) * Math.PI / 180; p.push({ e: g[10] + g[40] * Math.cos(t), n: g[20] + g[40] * Math.sin(t) }); } paths.push({ layer: g.layer, pts: p }); }
+    else if ((g.type === 'TEXT' || g.type === 'MTEXT') && g.txt) texts.push({ layer: g.layer, e: g[10], n: g[20], h: g[40] || 1, s: g.txt.replace(/\\P/g, ' ').replace(/\{\\[^;]*;|\}/g, '') });
+    else if (g.type === 'VERTEX' && poly) poly.pts.push({ e: g[10], n: g[20] });
+  };
+  for (; i + 1 < L.length; i += 2) {
+    const code = L[i].trim(), val = L[i + 1].trim();
+    if (code === '0') {
+      flush();
+      if (val === 'ENDSEC') break;
+      if (val === 'SEQEND') { if (poly && poly.pts.length > 1) { if (poly.closed) poly.pts.push(poly.pts[0]); paths.push({ layer: poly.layer, pts: poly.pts }); } poly = null; continue; }
+      cur = { type: val, layer: '0', v: [] };
+      continue;
+    }
+    if (!cur) continue;
+    const c = Number(code);
+    if (c === 8) cur.layer = val;
+    else if (c === 1 || c === 3) cur.txt = (cur.txt || '') + val;
+    else if (cur.type === 'LWPOLYLINE' && c === 10) cur.v.push([Number(val), NaN]);
+    else if (cur.type === 'LWPOLYLINE' && c === 20) cur.v[cur.v.length - 1][1] = Number(val);
+    else if (!(c in cur)) cur[c] = Number(val);
+    if (cur.type === 'POLYLINE' && c === 70) poly = { layer: cur.layer, pts: [], closed: (Number(val) & 1) === 1 };
+  }
+  flush();
+  return { paths: paths.filter(p => p.pts.every(q => Number.isFinite(q.e) && Number.isFinite(q.n))), texts: texts.filter(t => Number.isFinite(t.e) && Number.isFinite(t.n)), layers: [...layers] };
+}
+return{parseDxf}})();
+
+/* ===== 位置の入口は 1 つ：window.arukuIchi({lat,lon,acc,alt,altAcc,heading,speed,t}) =====
+   ブラウザの位置も、ためしの位置も、後で入れるアプリの側の位置（JSON の字でも可）も、ここへ入れる。
+   アプリの側が位置を出す時は、読み込む前に window.ARUKU_SOTO=true にすると、ブラウザの位置を使わない。
+   向きは window.arukuMuki(真北から右まわりの度)。acc・altAcc は m、無い時は null。 */
+const $=i=>document.getElementById(i), RAD=Math.PI/180, num=v=>typeof v==='number'&&isFinite(v);
+const tx=(i,s)=>{const e=$(i);if(e&&e.textContent!==s)e.textContent=s};
+/* 平面直角 第2系（GRS80・原点 北緯33度 東経131度・0.9999）。返り＝[X 北, Y 東] m */
+const TM=(()=>{const a=6378137,f=1/298.257222101,n=f/(2-f),n2=n*n,n3=n2*n,n4=n3*n,A=a/(1+n)*(1+n2/4+n4/64),k=.9999,l0=131*RAD;
+ const al=[n/2-2/3*n2+5/16*n3+41/180*n4,13/48*n2-3/5*n3+557/1440*n4,61/240*n3-103/140*n4,49561/161280*n4],
+ be=[n/2-2/3*n2+37/96*n3-1/360*n4,1/48*n2+1/15*n3-437/1440*n4,17/480*n3-37/840*n4,4397/161280*n4],
+ de=[2*n-2/3*n2-2*n3+116/45*n4,7/3*n2-8/5*n3-227/45*n4,56/15*n3-136/35*n4,4279/630*n4],c=2*Math.sqrt(n)/(1+n);
+ const f0=(la,lo)=>{const s=Math.sin(la),t=Math.sinh(Math.atanh(s)-c*Math.atanh(c*s)),x=Math.atan2(t,Math.cos(lo-l0)),y=Math.atanh(Math.sin(lo-l0)/Math.sqrt(1+t*t));let X=x,Y=y;
+  for(let j=0;j<4;j++){const m=2*(j+1);X+=al[j]*Math.sin(m*x)*Math.cosh(m*y);Y+=al[j]*Math.cos(m*x)*Math.sinh(m*y)}return[k*A*X,k*A*Y]};
+ const M0=f0(33*RAD,l0)[0];
+ return{fw:(la,lo)=>{const r=f0(la*RAD,lo*RAD);return[r[0]-M0,r[1]]},
+ inv:(N,E)=>{const X=(N+M0)/(k*A),Y=E/(k*A);let x=X,y=Y;for(let j=0;j<4;j++){const m=2*(j+1);x-=be[j]*Math.sin(m*X)*Math.cosh(m*Y);y-=be[j]*Math.cos(m*X)*Math.sinh(m*Y)}
+  const h=Math.asin(Math.sin(x)/Math.cosh(y));let q=h;for(let j=0;j<4;j++)q+=de[j]*Math.sin(2*(j+1)*h);return[q/RAD,131+Math.atan2(Math.sinh(y),Math.cos(x))/RAD]}}})();
+
+/* ===== 決めた数 ===== */
+const NAGA=40,HABA=7.5,KAN=5,SOU=[['表層',.05,'#30343a'],['上層路盤',.15,'#8b8272'],['下層路盤',.35,'#b09f7c'],['置換',.25,'#cbbd8c']],FUKA=.8;
+const HENKAKU=-7; /* 磁石の北は真北より西へ約 7 度（九州の目安） */
+const SA=['左','中心','右'],SB=[-HABA/2,0,HABA/2];
+/* ===== 持つ物 ===== */
+let mode='',P=null,uke=0,muki=null,mukiMoto='',ank=null,tobi=null,err='',ppm=8,kitaUe=false,shashin=false,taiMsg='',fudaNa='',shitsu='';
+const KARA=()=>({road:null,hos:null,sel:null,sumi:[],sima:null,osu:null,tasu:[],tasuN:0,zu:null,motsu:1.5,motsuS:true});let S=KARA(),chaku=null,zentai=false,sc=8;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY=()=>mode==='t'?'aruku_v2_tameshi':'aruku_v2';
+function hozon(){try{localStorage.setItem(KEY(),JSON.stringify(S));shitsu=''}catch(e){shitsu='端末に残せません（閉じると線が消えます）'}}
+function yomu(){S=KARA();chaku=null;try{const o=JSON.parse(localStorage.getItem(KEY())||'null');if(o&&typeof o==='object'){
+  const r=o.road;if(r&&num(r.X)&&num(r.Y)&&num(r.a))S.road={X:r.X,Y:r.Y,a:r.a,z:num(r.z)?r.z:null,mi:!!r.mi};
+  const h=o.hos;if(h&&(num(h.off)||num(h.man)))S.hos={off:num(h.off)?h.off:null,man:num(h.man)?h.man:null,X:h.X,Y:h.Y,m:num(h.m)?h.m:null};
+  const m=o.sima;if(m&&Array.isArray(m.ten))S.sima={na:String(m.na||''),ten:m.ten.filter(t=>Array.isArray(t)&&num(t[1])&&num(t[2])).map(t=>[String(t[0]),t[1],t[2],num(t[3])?t[3]:null])};
+  if(o.osu&&num(o.osu.X)&&num(o.osu.Y))S.osu={X:o.osu.X,Y:o.osu.Y,moto:String(o.osu.moto||''),nama:Array.isArray(o.osu.nama)?o.osu.nama:[o.osu.X,o.osu.Y],sai:num(o.osu.sai)?o.osu.sai:.1};
+  if(Array.isArray(o.tasu))S.tasu=o.tasu.filter(t=>t&&num(t.k)&&num(t.X)&&num(t.Y)).map(t=>({k:t.k,na:String(t.na),X:t.X,Y:t.Y,z:num(t.z)?t.z:null,zMoto:String(t.zMoto||'')}));S.tasuN=Math.max(num(o.tasuN)?o.tasuN:0,0,...S.tasu.map(t=>t.k));
+  if(o.zu&&typeof o.zu==='object')S.zu=o.zu;if(num(o.motsu)&&o.motsu>=0&&o.motsu<=5){S.motsu=o.motsu;S.motsuS=o.motsuS!==false}
+  if(typeof o.sel==='string')S.sel=o.sel;if(Array.isArray(o.sumi))S.sumi=o.sumi.filter(x=>typeof x==='string')}}catch(e){}tenTsukuru();if(!selTen())S.sel=null}
+let TEN=[];
+/* 点は 2 通り：練習の線（m:測点:左右）と SIMA（s:番）。z＝計画高、無い時は null（0 にしない） */
+function tenTsukuru(){TEN=[];if(S.road){const{X,Y,a,z}=S.road,c=Math.cos(a*RAD),s=Math.sin(a*RAD);for(let t=0;t<=NAGA;t+=KAN)for(let j=0;j<3;j++)TEN.push({id:'m:'+t+':'+j,t,j,na:tenNa(t,j),mi:!!S.road.mi,rui:'練習の線',zMoto:'練習の線＝始点の地面',mj:'+'+t+' '+SA[j],sok:'練習+'+t,z,X:X+t*c-SB[j]*s,Y:Y+t*s+SB[j]*c})}
+ if(S.sima)S.sima.ten.forEach((q,i)=>TEN.push({id:'s:'+i,t:null,j:null,na:q[0],rui:'SIMA',zMoto:'SIMA の高さの欄',mj:q[0],sok:sokuten(q[0]),z:q[3],X:q[1],Y:q[2]}));
+ for(const q of S.tasu)TEN.push({id:'t:'+q.k,t:null,j:null,na:q.na,rui:'足した点',zMoto:q.zMoto,mj:q.na,sok:shirabe(q.X,q.Y).sok,z:q.z,X:q.X,Y:q.Y});
+ if(S.osu){const q=S.osu,r=shirabe(q.X,q.Y);TEN.push({id:'o',t:null,j:null,na:'押した所',rui:'押した所',zMoto:r.zMoto,mj:'押した所',sok:r.sok,z:r.z,X:q.X,Y:q.Y})}}
+const sokuten=n=>{const m=String(n).normalize('NFKC').replace(/\s/g,'');return/^[A-Za-z]{1,3}\+\d+(\.\d+)?$/.test(m)?m:null};
+const tenNa=(t,j)=>`練習+${t} ${SA[j]}`, selTen=()=>S.sel&&TEN.find(p=>p.id===S.sel)||null;
+const kei=z=>z===null?'高さなし':'計画高 '+z.toFixed(3);
+function iku(id){fureta='';S.sel=id;S.sumi=S.sumi.filter(x=>x!==id);chaku=null;hozon();kaku()}
+const tooi=p=>P?Math.hypot(p.X-P.X,p.Y-P.Y):null;
+function tsugiTen(){let m=null,d=1e18;if(P)for(const p of TEN){if(p.id===S.sel||p.id==='o'||S.sumi.includes(p.id))continue;const k=tooi(p);if(k<d){d=k;m=p}}return m}
+/* 着いた目安：誤差 10cm 以内の時は 10cm、スマホだけの時は画面の上で 1m（誤差が 10m を超える時・分からない時は言わない） */
+let fureta='';
+function chakuMiru(){const t=selTen(),d=t&&P?tooi(t):null;if(d===null||fudaNa==='muki'||tobi||P.acc===null||P.acc>10||d>(P.acc<=.1?.1:1)){chaku=null;return}
+ chaku={id:t.id,d,acc:P.acc};if(!S.sumi.includes(t.id)){S.sumi.push(t.id);hozon()}if(fureta!==t.id){fureta=t.id;try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}}}
+const m360=d=>((d%360)+360)%360, m180=d=>{d=m360(d);return d>180?d-360:d};
+const shusa=(la,lo)=>(lo-131)*Math.sin(la*RAD); /* 真北と X の向きの差（度） */
+
+/* ===== 位置の入口 ===== */
+window.arukuIchi=function(o){
+ try{if(typeof o==='string')o=JSON.parse(o)}catch(e){o=null}
+ if(!o||!num(o.lat)||!num(o.lon)||Math.abs(o.lat)>85||Math.abs(o.lon)>180){err='位置の数が読めません';kaku();return false}
+ const q=TM.fw(o.lat,o.lon);if(!num(q[0])||!num(q[1])){err='位置の数が読めません';kaku();return false}
+ const t=num(o.t)?o.t:Date.now(),p={lat:o.lat,lon:o.lon,X:q[0],Y:q[1],acc:num(o.acc)&&o.acc>0?o.acc:null,alt:num(o.alt)?o.alt:null,altAcc:num(o.altAcc)&&o.altAcc>0?o.altAcc:null,t};
+ const now=performance.now();
+ if(P){const d=Math.hypot(p.X-P.X,p.Y-P.Y),dt=Math.max((t-P.t)/1000,.5);if(d>10+(P.acc||0)&&d/dt>8){tobi={d,made:now+5000};ank=null}}
+ P=p;uke=now;err='';
+ if(!ank)ank=[p.X,p.Y];
+ else{const d=Math.hypot(p.X-ank[0],p.Y-ank[1]);if(d>Math.max(3,Math.min(p.acc||0,10)*.7)){if(mukiMoto!=='コンパス'&&mukiMoto!=='ためし'){muki=m360(Math.atan2(p.Y-ank[1],p.X-ank[0])/RAD);mukiMoto='歩いた向き'}ank=[p.X,p.Y]}}
+ chakuMiru();kaku();return true};
+window.arukuMuki=function(d){d=+d;if(!num(d)||mode==='t')return false;muRec(d-(P?shusa(P.lat,P.lon):0),'コンパス');return true};
+function muRec(g,moto){g=m360(g);if(muki===null||mukiMoto!==moto)muki=g;else muki=m360(muki+m180(g-muki)*.35);mukiMoto=moto;kaku()}
+function muUke(e){try{let d=null;
+ if(num(e.webkitCompassHeading))d=e.webkitCompassHeading;
+ else if((e.type==='deviceorientationabsolute'||e.absolute===true)&&num(e.alpha)&&num(e.beta)&&num(e.gamma)){
+  const A=e.alpha*RAD,B=e.beta*RAD,G=e.gamma*RAD,k=((screen.orientation&&screen.orientation.angle)||0)*RAD,sA=Math.sin(A),cA=Math.cos(A),sB=Math.sin(B),cB=Math.cos(B),sG=Math.sin(G),cG=Math.cos(G),u=Math.sin(k),v=Math.cos(k);
+  /* 画面の上の向き＋背中の向き。平らに持っても立てて持っても、前を指す */
+  const E=u*(cA*cG-sA*sB*sG)+v*(-sA*cB)-(cA*sG+sA*sB*cG),N=u*(sA*cG+cA*sB*sG)+v*(cA*cB)-(sA*sG-cA*sB*cG);
+  if(Math.hypot(E,N)>.2)d=Math.atan2(E,N)/RAD}
+ if(num(d))window.arukuMuki(d+HENKAKU)}catch(x){}}
+
+let memo={P:null,v:-1,r:null};
+/* ===== 計算（画面と試しは、この 1 つを使う） ===== */
+function ima(){
+ const r={P,X:null,Y:null,sok:null,hana:null,naka:false,G:null,Gh:'',sekkei:null,ue:null,soko:null,ten:null,kyori:null,hou:null,sa:null,al:null,men:null};
+ if(!P)return r;r.X=P.X;r.Y=P.Y;const h=S.hos;if(ZU.al||ZU.tin){if(memo.P!==P||memo.v!==zuVer)memo={P,v:zuVer,r:shirabe(P.X,P.Y)};r.al=memo.r}
+ if(h&&h.off===null&&h.man!==null){r.G=h.man;r.Gh='man'}else if(P.alt!==null){r.G=P.alt+(h&&h.off!==null?h.off:0)-S.motsu;r.Gh=h?'awase':'mi'}
+ if(S.road){const R=S.road,c=Math.cos(R.a*RAD),s=Math.sin(R.a*RAD),dx=P.X-R.X,dy=P.Y-R.Y;r.sok=dx*c+dy*s;r.hana=-dx*s+dy*c;r.naka=r.sok>=0&&r.sok<=NAGA&&Math.abs(r.hana)<=HABA/2;
+  if(R.z!==null){r.sekkei=R.z;if(r.G!==null){r.ue=R.z-r.G;r.soko=r.ue-FUKA}}}
+ if(ZU.tin&&r.al.z!==null&&r.G!==null&&r.Gh!=='mi')r.men=r.al.z-r.G;const t=selTen();if(t){r.ten=t;const dx=t.X-P.X,dy=t.Y-P.Y;r.kyori=Math.hypot(dx,dy);r.sa=t.z===null||r.G===null||r.Gh==='mi'&&t.t===null?null:t.z-r.G;r.hou=m360(Math.atan2(dy,dx)/RAD)}
+ return r}
+function suryo(L){const m=L*HABA;return{m2:m,so:SOU.map(s=>[s[0],s[1],m*s[1]]),hori:m*FUKA}}
+window.aruku={ZU:()=>ZU,shirabe:(x,y)=>shirabe(x,y),V:()=>({...V,sc}),jiyu:()=>jiyu,ima:()=>ima(),S:()=>S,TEN:()=>TEN,TM,suryo,muki:()=>[muki,mukiMoto],n:0,tile:()=>tiles.size,han:'v0.2'};
+
+/* ===== 字の形 ===== */
+const kn=(v,k)=>{const s=Math.abs(v).toFixed(k),[a,b]=s.split('.');return(v<0&&+s!==0?'-':'')+a.replace(/\B(?=(\d{3})+$)/g,',')+(b?'.'+b:'')};
+const nagasa=d=>d<.995?Math.round(d*100)+' cm':d<10?d.toFixed(2)+' m':d<1000?d.toFixed(1)+' m':(d/1000).toFixed(1)+' km';
+const gosa=a=>a===null?'分かりません':a<.995?'±'+Math.round(a*100)+' cm':'±'+a.toFixed(1)+' m';
+const ageru=d=>{const c=Math.round(d*100);return c===0?'ちょうど':(c>0?'上げる ':'下げる ')+(Math.abs(c)<1000?Math.abs(c)+' cm':Math.abs(d).toFixed(1)+' m')};
+const HOU=['北','北東','東','南東','南','南西','西','北西'],MAE=['まっすぐ前','右ななめ前','右','右ななめ後ろ','後ろ','左ななめ後ろ','左','左ななめ前'];
+const su=v=>String(+v.toFixed(3));
+const sokNa=s=>'練習'+(s<-.005?'-':'+')+Math.abs(s).toFixed(2);
+
+const SAKI='先に地面の高さを入れる';
+/* 差の字：高さの誤差が差より大きい間は数でなく「誤差の中」。誤差が分からない時は「誤差が分からない」。入れた数のままの時はスマホの誤差が無い */
+const saJi=(d,r)=>d===null?'―':r.Gh==='man'?ageru(d):!P||P.altAcc===null?'誤差が分からない':P.altAcc>Math.abs(d)?'誤差の中':ageru(d);
+const usui=(i,s)=>{tx(i,s);const c=/^(先に|誤差)/.test(s)?'u':'';if($(i).className!==c)$(i).className=c};
+/* ===== 描く（1 秒に 10 回まで） ===== */
+let mae=-1e9,machi=0;
+function kaku(){if(machi)return;machi=setTimeout(()=>{machi=0;mae=performance.now();window.aruku.n++;try{zuKaku();jiKaku()}catch(e){shippai(e.message)}},Math.max(0,100-(performance.now()-mae)))}
+function jiKaku(){
+ const r=ima(),now=performance.now(),furui=P?(now-uke)/1000:0;if(tobi&&now>=tobi.made)tobi=null;const yoi=!!P&&P.acc!==null&&P.acc<=.1&&!tobi&&furui<=5;let c='',o='';
+ if(!P)o=err||(mode?'位置を待っています。空の見える所へ':'まだ始めていません');
+ else{o=(mode==='t'?'ためし（にせの位置）　':'')+(yoi?'':'目安　')+'誤差 '+gosa(P.acc);if(yoi)c='g';
+  if(P.acc!==null&&P.acc>10)o+='　空の見える所で待つ';if(chaku&&chaku.id===S.sel&&!tobi&&!err)o=(mode==='t'?'ためし（にせの位置）　':'')+'着いた知らせ　誤差 '+gosa(P.acc)+(yoi?'':' の中のどこか');
+  if(tobi)o+='　位置が急に飛びました（'+nagasa(tobi.d)+'）。止まって待つ';
+  if(furui>5){o='位置が '+Math.round(furui)+' 秒 止まっています。下の数は前の所の数（誤差 '+gosa(P.acc)+'）';c='r'}
+  if(err)o=err+'　'+o}
+ if(taiMsg&&shashin)o+='　'+taiMsg;if(shitsu)o+='　'+shitsu;
+ tx('obi',o);if($('obi').className!==c)$('obi').className=c;
+ const yap=$('yap');
+ if(r.ten){const t=r.ten;tx('iku',(t.sok&&t.rui==='SIMA'?'測点 ':'')+t.na+' へ');tx('kyori',nagasa(r.kyori));
+  const tsu=!!chaku&&chaku.id===t.id&&!tobi&&!err&&furui<=5,yotta=tsu||S.sumi.includes(t.id),b=muki===null?r.hou:m360(r.hou-muki),k=b*RAD,f=r.kyori*Math.cos(k),g=r.kyori*Math.sin(k),
+  w=muki===null?(f>=0?'北へ ':'南へ ')+nagasa(Math.abs(f))+'・'+(g>=0?'東へ ':'西へ ')+nagasa(Math.abs(g)):(f>=0?'前へ ':'後ろへ ')+nagasa(Math.abs(f))+'・'+(g>=0?'右へ ':'左へ ')+nagasa(Math.abs(g));
+  tx('kotoba',tsu?(chaku.acc<=.1?'着きました（10 cm 以内）':'着いた目安（画面で 1 m 以内）')+'\n'+w:(muki===null?HOU[Math.round(b/45)%8]+'の方へ':MAE[Math.round(b/45)%8]+'へ')+'\n'+w);
+  $('kyori').style.color=tsu?'#0a6b38':'';yap.setAttribute('visibility','visible');yap.setAttribute('d',tsu?'M-26,0 L-8,18 L28,-20':'M0,-38 L25,24 L0,10 L-25,24 Z');yap.setAttribute('style',tsu?'fill:none;stroke:#0a6b38;stroke-width:12':'');yap.setAttribute('transform',tsu?'':'rotate('+b.toFixed(0)+')');
+  const n=yotta?tsugiTen():null;tx('tsugi',!yotta?'':(tsu?'':'寄った点から離れています。')+(n?'次に近い点へ ▶　'+n.na+'　'+nagasa(tooi(n)):'全部の点へ行きました（もう一度まわる）'));$('tsugi').style.display=yotta?'block':'none'}
+ else{$('tsugi').style.display='none';tx('iku',TEN.length||ZU.dxf||ZU.al?'行き先なし':'点はまだありません');tx('kyori','―');tx('kotoba',ZU.dxf||ZU.al||ZU.tin?'図面を押すと、そこが行き先になる':TEN.length?'地図の点か［点の一覧］を押す':'［ここを始点にする］か［点の一覧］で SIMA を読む');yap.setAttribute('visibility','hidden')}
+ const k=yoi?3:2;tx('xy',P?`X ${kn(P.X,k)}　Y ${kn(P.Y,k)}`:'X ―　Y ―');
+ tx('sok',ZU.al&&r.al?(r.al.sok?r.al.sok+'　'+hanaNa(r.al.hana):'測点 ―　'+r.al.sokNashi):r.sok===null?(r.ten&&r.ten.sok?'行き先の測点 '+r.ten.sok:'測点 ―　左右 ―'+(S.sima&&!S.road?'（線が無い）':'')):sokNa(r.sok)+'　'+(Math.abs(r.hana)<.005?'中心 0.00 m':(r.hana<0?'左 ':'右 ')+Math.abs(r.hana).toFixed(2)+' m')+(r.naka?'':r.sok<0?'　始点の後ろ':r.sok>NAGA?'　終点の先':'　道の外'));
+ let h=P?'高さ ―　スマホが高さを出していません':'高さ ―';const mg=v=>'（'+gosa(v)+'）';
+ if(r.G!==null){if(r.Gh==='man')h=`今の地面 ${r.G.toFixed(2)}　入れた数のまま`+(P&&S.hos&&num(S.hos.X)?'（'+nagasa(Math.hypot(P.X-S.hos.X,P.Y-S.hos.Y))+' 前の所）':'');
+  else if(r.Gh==='mi')h=`スマホの高さ ${P.alt.toFixed(2)}`+mg(P.altAcc)+'高さは目安';else h=`今の地面（合わせ済み）${r.G.toFixed(P.altAcc!==null&&P.altAcc<=.1?3:2)}`+mg(P.altAcc)}
+ tx('tk',h);tx('ll',P?`緯度 ${P.lat.toFixed(7)}　経度 ${P.lon.toFixed(7)}　平面直角2系`:'緯度 ―　経度 ―');
+ const hm=r.G!==null&&(r.Gh==='mi'||r.Gh==='awase'&&(P.altAcc===null||P.altAcc>.1))?'（目安）':'';const sm=r.ten&&r.ten.t===null,me=!sm&&!S.road&&!!ZU.tin;
+ tx('n1',(sm?'計画高まで':me?'設計の面まで':'表層の上まで')+hm);tx('n2',sm?'点の計画高':me?'設計の面の高さ':'掘る底まで'+hm);
+ const zn=sm?r.ten.z:me?(r.al?r.al.z:null):r.sekkei,sd=sm?r.sa:me?r.men:r.ue,hon=sm||me,mada=hon&&!!P&&zn!==null&&(r.G===null||r.Gh==='mi');
+ usui('d1',hon&&zn===null&&(sm||r.al)?'高さなし':mada?SAKI:saJi(sd,r));usui('d2',hon?(zn===null?(sm||r.al?'高さなし':'―'):zn.toFixed(3)):saJi(r.soko,r));
+ const naka=[[sd,''],[hon?null:r.soko,'掘る底 ']].filter(q=>q[0]!==null&&r.G!==null&&r.Gh!=='man'&&P.altAcc!==null&&P.altAcc>Math.abs(q[0])).map(q=>q[1]+ageru(q[0]));
+ tx('tm2',!hon&&!S.road?'':mada?'点や面の計画高は本物の高さ。スマホの高さは標高でない事が在り、差が逆に出るため、まだ出しません。':(naka.length?'計算の差 '+naka.join('・')+' は、高さの誤差 '+gosa(P.altAcc)+' の中。':'')+'差＝計画高（'+(sm?(r.ten.zMoto||'資料なし'):me?(r.al&&r.al.zMoto||'設計の面'):'練習の線＝始点の地面')+'）− 足もとの地面（'+(r.G===null?'まだ無い':r.Gh==='man'?'入れた数':(r.Gh==='awase'?'合わせたスマホの高さ':'スマホの高さ')+' − 持つ高さ '+S.motsu.toFixed(2)+' m'+(S.motsuS?'〔推定〕':''))+'）');
+ if(fudaNa==='taka')souKaku(r);if(fudaNa==='sima'&&$('sk2')){const q=simaKyori(),c=q[1]?'ki':'';tx('sk2',q[0]);if($('sk2').className!==c)$('sk2').className=c}if(fudaNa==='muki')tx('mk',S.road?m360(S.road.a).toFixed(0)+' 度（北から右まわり）':'');if(fudaNa==='erabu')for(const e of $('fuda').querySelectorAll('.ten')){const p=TEN.find(q=>q.id===e.dataset.id);if(p&&P){const x=nagasa(tooi(p)),i=e.querySelector('i');if(i.textContent!==x)i.textContent=x}}}
+
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,D=1,V=null;
+function ookisa(){const b=cv.getBoundingClientRect();D=Math.min(window.devicePixelRatio||1,2);W=b.width;H=b.height;const w=Math.round(W*D),h=Math.round(H*D);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;try{zuKaku()}catch(e){}}kaku()}
+const e2=(X,Y)=>{const n=X-V.X,e=Y-V.Y;return[V.x+(-n*V.s+e*V.c)*sc,V.y-(n*V.c+e*V.s)*sc]};
+const monosashi=()=>[2000,1000,500,200,100,50,20,10,5,2,1].find(v=>v*sc<=84)||1;
+function zuKaku(){
+ cx.setTransform(D,0,0,D,0,0);cx.fillStyle='#eef2f4';cx.fillRect(0,0,W,H);
+ if(!W||!P&&!TEN.length&&!ZU.dxf&&!ZU.al)return;const ar=TEN.length||ZU.dxf||ZU.al,zen=!jiyu&&(zentai&&ar||!P),kita=kitaUe||muki===null||zen,th=jiyu?jiyu.th:(kita?0:muki)*RAD;let c0=jiyu||P;sc=ppm;
+ if(zen){let a=1e18,b=-1e18,c=1e18,d=-1e18;const mt=P?[...TEN,P]:TEN.slice();if(ZU.al)for(const q of ZU.al.sen)mt.push({X:q[0],Y:q[1]});if(ZU.dxf){const q=ZU.dxf.box,m=mt[0];if(!m||Math.hypot(m.X-ZU.dxf.mid[0],m.Y-ZU.dxf.mid[1])<5000)mt.push({X:q[0],Y:q[2]},{X:q[1],Y:q[3]})}for(const p of mt){a=Math.min(a,p.X);b=Math.max(b,p.X);c=Math.min(c,p.Y);d=Math.max(d,p.Y)}c0={X:(a+b)/2,Y:(c+d)/2};const h=H-20;sc=Math.min(Math.max(Math.min((W-150)/Math.max(d-c,1),(h-60)/Math.max(b-a,1)),.002),20)}
+ V={X:c0.X,Y:c0.Y,c:Math.cos(th),s:Math.sin(th),x:W/2,y:kita||jiyu?H/2:H*.68};
+ if(shashin&&P)shaKaku();zuShita();
+ const sen=(a,b,c,w)=>{const p=e2(a[0],a[1]),q=e2(b[0],b[1]);cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.strokeStyle=c;cx.lineWidth=w;cx.stroke()};
+ if(P&&P.acc!==null){const p=e2(P.X,P.Y);cx.beginPath();cx.arc(p[0],p[1],Math.min(P.acc*sc,4000),0,7);cx.fillStyle=P.acc<=.1?'#0a6b3833':'#ffc21a44';cx.fill();cx.strokeStyle='#a06f00';cx.lineWidth=1;cx.stroke()}
+ if(S.road){const g=(t,j)=>{const p=TEN[t/KAN*3+j];return[p.X,p.Y]};
+  cx.beginPath();[g(0,0),g(NAGA,0),g(NAGA,2),g(0,2)].forEach((p,i)=>{const q=e2(p[0],p[1]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.closePath();cx.fillStyle='#0b4fc422';cx.fill();
+  for(let t=0;t<=NAGA;t+=KAN)sen(g(t,0),g(t,2),'#0b4fc4',t%10?1:2);
+  for(const j of[0,2])sen(g(0,j),g(NAGA,j),'#fff',7),sen(g(0,j),g(NAGA,j),'#0b4fc4',4);sen(g(0,1),g(NAGA,1),'#fff',7);sen(g(0,1),g(NAGA,1),'#b83a00',4)}
+ if(TEN.length){const s=selTen();if(s&&P)cx.setLineDash([8,6]),sen([P.X,P.Y],[s.X,s.Y],'#000',3),cx.setLineDash([]);
+  const mi=[];for(const p of TEN){const q=e2(p.X,p.Y);if(q[0]<-20||q[0]>W+20||q[1]<-20||q[1]>H+20)continue;const m=p===s;mi.push([p,q[0],q[1],m?-1:P?tooi(p):mi.length]);cx.beginPath();cx.arc(q[0],q[1],m?11:p.t===null?7:5,0,7);cx.fillStyle=m?'#b83a00':p.rui==='足した点'&&!S.sumi.includes(p.id)?'#0a7d8c':S.sumi.includes(p.id)?'#0a6b38':p.t===null?'#7a1fa2':'#0b4fc4';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.stroke()}
+  /* 字は近い点から置き、重なる字は出さない（拡大か一覧で全部見える） */
+  const MONO=monosashi();mi.sort((a,b)=>a[3]-b[3]);const TOOKU=[];if(zen&&mi.length<=40)for(const R of[60,75,95,120,150,185])for(let i=0;i<24;i++)TOOKU.push([R*Math.cos(i*Math.PI/12),R*.8*Math.sin(i*Math.PI/12)]);const oki=[[0,0,52,54],[56,8,74+MONO*sc,38],[0,56,64,116],[W-64,0,W,180]],maru=mi.slice(0,300).map(q=>[q[1]-7,q[2]-7,q[1]+7,q[2]+7]);if(P){const q=e2(P.X,P.Y);oki.push([q[0]-14,q[1]-18,q[0]+14,q[1]+16])}
+  let n=0;cx.textBaseline='middle';cx.lineJoin='round';cx.textAlign='left';const kasa=(r,o)=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1];
+  const JI=[];mi.forEach(([p,x,y],me)=>{if(me>=300||n>=60)return;const a=p.mj,b=p.mi?'高さは後で':p.z===null?'高さなし':p.z.toFixed(3);cx.font='700 14px sans-serif';const w=Math.max(cx.measureText(a).width,cx.measureText(b).width);
+   for(const[dx,dy]of[[13,0],[-13-w,0],[-w/2,-27],[-w/2,27],[12,-26],[12,26],[-12-w,-26],[-12-w,26],[38,0],[-38-w,0],[34,-40],[34,40],[-34-w,-40],[-34-w,40],[-w/2,-54],[-w/2,54],...TOOKU.map(t=>[t[0]-w/2,t[1]])]){const r=[x+dx-1,y+dy-16,x+dx+w+1,y+dy+16];if(r[0]<0||r[2]>W||r[1]<0||r[3]>H-20||oki.some(o=>kasa(r,o))||maru.some((o,i)=>i!==me&&kasa(r,o)))continue;
+    oki.push(r);n++;const hx=Math.min(Math.max(x,r[0]),r[2]),hy=Math.min(Math.max(y,r[1]),r[3]);if(Math.hypot(hx-x,hy-y)>18){cx.beginPath();cx.moveTo(x,y);cx.lineTo(hx,hy);cx.strokeStyle='#0b2433';cx.lineWidth=1.2;cx.stroke()}
+    JI.push([a,b,x+dx,y+dy,p.z===null]);break}});
+  for(const[a,b,x,y,nz]of JI){cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(a,x,y-7);cx.strokeText(b,x,y+8);cx.fillStyle='#0b2433';cx.fillText(a,x,y-7);cx.fillStyle=nz?'#b00020':'#0b4fc4';cx.fillText(b,x,y+8)}
+  window.aruku.ji=n;window.aruku.mieru=mi.length;tx('nashi',mi.length>n?'字の無い点 '+(mi.length-n)+'（＋か一覧で見る）':'')}
+ if(P){const p=e2(P.X,P.Y);cx.save();cx.translate(p[0],p[1]);if(muki!==null){cx.rotate(muki*RAD-th);cx.beginPath();cx.moveTo(0,-20);cx.lineTo(13,14);cx.lineTo(0,6);cx.lineTo(-13,14);cx.closePath()}else{cx.beginPath();cx.arc(0,0,11,0,7)}cx.fillStyle='#0a6b38';cx.fill();cx.strokeStyle='#fff';cx.lineWidth=3;cx.stroke();cx.restore()}
+ /* 北のしるしと 10 m の物差し */
+ cx.save();cx.translate(28,30);cx.beginPath();cx.arc(0,0,22,0,7);cx.fillStyle='#ffffffdd';cx.fill();cx.rotate(-th);cx.beginPath();cx.moveTo(0,-19);cx.lineTo(7,-3);cx.lineTo(-7,-3);cx.closePath();cx.fillStyle='#b00020';cx.fill();cx.fillStyle='#0b2433';cx.font='700 15px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('北',0,7);cx.restore();
+ const b=monosashi();cx.fillStyle='#ffffffdd';cx.fillRect(56,10,b*sc+16,26);cx.fillStyle='#0b2433';cx.fillRect(64,30,b*sc,3);cx.font='700 14px sans-serif';cx.textBaseline='alphabetic';cx.fillText(b+' m',64,26)}
+
+/* ===== 図面（DXF）・線形・設計の面（LandXML）。端末の中だけで読む =====
+   測点・左右・設計の高さ＝NavCore（Codex 版 a の計算をそのまま写した物）。DXF の読み＝9 月の版 core.js の parseDxf をそのまま写した物。 */
+let ZU={dxf:null,al:null,tin:null},zuVer=0,zuKey=null,jiyu=null;
+const TANI={m:1,cm:.01,mm:.001};
+/* 図面の字は大きいので IndexedDB に残す。残せない時は、次に開いた時に読み直す */
+function db(f,rw){return new Promise((ok,ng)=>{let q;try{q=indexedDB.open('aruku_zu',1)}catch(e){ng(e);return}q.onupgradeneeded=()=>q.result.createObjectStore('z');q.onerror=()=>ng(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('z',rw?'readwrite':'readonly'),r=f(t.objectStore('z'));t.oncomplete=()=>{d.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{d.close();ng(t.error)}}})}
+const zuOku=(k,v)=>db(s=>v===null?s.delete(KEY()+':'+k):s.put(v,KEY()+':'+k),true).catch(()=>{shitsu='図面を端末に残せません（次に開いた時は読み直す）'});
+async function zuModosu(){const key=KEY();if(zuKey===key)return;zuKey=key;ZU={dxf:null,al:null,tin:null};zuVer++;const z=S.zu||{};
+ for(const k of['al','tin','dxf']){if(!z[k])continue;try{const t=await db(s=>s.get(key+':'+k));if(KEY()!==key)return;if(typeof t!=='string')continue;
+  if(k==='al')ZU.al=alTsukuru(t,z.al.na);else if(k==='tin')ZU.tin=tinTsukuru(t,z.tin.na);else{const r=dxfYomu(t);ZU.dxf=dxfTsukuru(r,z.dxf)}zuVer++;tenTsukuru();kaku()}catch(e){shitsu='残した図面が読めません：'+e.message}}}
+/* --- 線形と面 --- */
+function alTsukuru(t,na){const d=NavCore.parseAlignmentXml(t),p=[];for(const s of d.segments){const n=s.type.toLowerCase()==='line'?1:Math.min(200,Math.max(8,Math.ceil(s.length/2)));for(let i=p.length?1:0;i<=n;i++){const q=NavCore.alignmentPointAt(d,Math.min(s.stationStart+s.length*i/n,s.stationEnd));if(q.status==='OK')p.push([q.north,q.east])}}return{d,na,sen:p}}
+function tinTsukuru(t,na){const d=NavCore.parseLandXml(t);return{d,na}}
+const sokNaA=(d,st)=>NavCore.alignmentStationLabel(d,st)||'距離 '+st.toFixed(3);
+/* 押した所・今いる所を調べる。資料に無い時は null（埋めない） */
+function shirabe(X,Y){const r={sok:null,hana:null,sokMoto:'',sokNashi:'線形なし',z:null,zMoto:'',zNashi:'高さなし（面の資料なし）'};
+ if(ZU.al){r.sokMoto='線形 '+(ZU.al.d.name||ZU.al.na);const q=NavCore.alignmentNearestPoint(ZU.al.d,X,Y);if(q.status==='OK'){r.sok=sokNaA(ZU.al.d,q.station);r.hana=q.offset;r.st=q.station}else r.sokNashi=q.status==='AMBIGUOUS'?'測点は決まらない（線が 2 つ以上近い）':'線形の範囲の外'}
+ else if(S.road){const R=S.road,c=Math.cos(R.a*RAD),s=Math.sin(R.a*RAD),dx=X-R.X,dy=Y-R.Y,k=dx*c+dy*s;r.sokMoto='練習の線';if(k>=0&&k<=NAGA){r.sok=sokNa(k);r.hana=-dx*s+dy*c}else r.sokNashi='練習の線の範囲の外'}
+ if(ZU.tin){const q=NavCore.interpolate(ZU.tin.d,X,Y);if(q.status==='OK'){r.z=q.z;r.zMoto='設計の面 '+ZU.tin.d.meta.surfaceName}else r.zNashi=q.status==='AMBIGUOUS_Z'?'高さは決まらない（面が重なる '+q.zMin.toFixed(3)+'〜'+q.zMax.toFixed(3)+'）':'高さなし（面の外）'}
+ else if(S.road){if(S.road.mi)r.zNashi='高さは、地面の高さを入れた後に出る';else if(r.sok!==null&&S.road.z!==null&&!ZU.al&&Math.abs(r.hana)<=HABA/2){r.z=S.road.z;r.zMoto='練習の線＝始点の地面'}else r.zNashi='高さなし（練習の線の外）'}
+ return r}
+const hanaNa=h=>Math.abs(h)<.0005?'中心 0.000 m':(h<0?'左 ':'右 ')+Math.abs(h).toFixed(3)+' m';
+/* --- DXF --- */
+const YOMERU=new Set(['LINE','LWPOLYLINE','POLYLINE','VERTEX','SEQEND','ARC','CIRCLE','TEXT','MTEXT']);
+function dxfYomu(t){const r=Core9.parseDxf(t),L=t.split(/\r?\n/),nai={},off=[];let sec='',cur='',maru=0,ins='',hv='',na='',iro=1,flg=0,nn=0;
+ for(let i=0;i+1<L.length;i+=2){const c=L[i].trim(),v=L[i+1].trim();
+  if(c==='0'){if(sec==='TABLES'&&cur==='LAYER'&&na&&(iro<0||flg&1))off.push(na);na='';iro=1;flg=0;cur=v;if(v==='SECTION'){sec=(L[i+3]||'').trim();continue}if(v==='ENDSEC'){sec='';continue}
+   if(sec==='ENTITIES'){nn++;if(!YOMERU.has(v))nai[v]=(nai[v]||0)+1}continue}
+  if(sec==='HEADER'){if(c==='9')hv=v;else if(hv==='$INSUNITS'&&c==='70')ins=v}
+  else if(sec==='TABLES'&&cur==='LAYER'){if(c==='2')na=v;else if(c==='62')iro=+v;else if(c==='70')flg=+v}
+  else if(sec==='ENTITIES'&&c==='42'&&(cur==='LWPOLYLINE'||cur==='VERTEX')&&+v)maru++}
+ if(!r.paths.length)throw Error('描ける線が 1 本もありません（図の物 '+nn+' 個：'+(Object.entries(nai).map(x=>x.join(' ')).join('・')||'なし')+'）');
+ r.nai=nai;r.maru=maru;r.off=off;r.ins=ins;r.nn=nn;return r}
+/* 向き：en＝X が東・Y が北（数学の座標）／ne＝X が北・Y が東（測量の座標）。返り＝線を平らな配列にし、升目に分ける */
+function dxfTsukuru(raw,o){const k=TANI[o.unit]*o.bai,en=o.axis==='en',li=new Map(raw.layers.map((n,i)=>[n,i]));let N=0;for(const p of raw.paths)N+=p.pts.length-1;
+ const a=new Float64Array(N*4),sl=new Uint16Array(N),kz=new Uint32Array(raw.layers.length),kt=new Uint32Array(raw.layers.length);let i=0;
+ for(const p of raw.paths){const l=li.get(p.layer)||0;for(let j=1;j<p.pts.length;j++){const u=p.pts[j-1],v=p.pts[j];a[i*4]=(en?u.n:u.e)*k;a[i*4+1]=(en?u.e:u.n)*k;a[i*4+2]=(en?v.n:v.e)*k;a[i*4+3]=(en?v.e:v.n)*k;sl[i]=l;kz[l]++;i++}}
+ const tx=raw.texts.map(t=>{const l=li.get(t.layer)||0;kt[l]++;return{X:(en?t.n:t.e)*k,Y:(en?t.e:t.n)*k,h:t.h*k,s:t.s,l}});
+ /* 端の飛び離れた線に引っぱられないよう、2%〜98% の広さで升目を切る */
+ const q=(of)=>{const m=Math.min(N,20000),st=N/m,b=new Float64Array(m);for(let j=0;j<m;j++)b[j]=a[Math.floor(j*st)*4+of];b.sort();return[b[Math.floor(m*.02)],b[Math.floor(m*.5)],b[Math.min(m-1,Math.floor(m*.98))]]},qx=q(0),qy=q(1);
+ const g=Math.max(1,Math.min(160,Math.ceil(Math.sqrt(N/6)))),x0=qx[0],y0=qy[0],cx_=Math.max((qx[2]-qx[0])/g,1e-6),cy_=Math.max((qy[2]-qy[0])/g,1e-6),cl=(v,o0,c)=>Math.min(g-1,Math.max(0,Math.floor((v-o0)/c)));
+ const cnt=new Uint32Array(g*g+1),nagai=[],bb=j=>{const x1=a[j*4],y1=a[j*4+1],x2=a[j*4+2],y2=a[j*4+3];return[cl(Math.min(x1,x2),x0,cx_),cl(Math.max(x1,x2),x0,cx_),cl(Math.min(y1,y2),y0,cy_),cl(Math.max(y1,y2),y0,cy_)]};
+ for(let j=0;j<N;j++){const b=bb(j);if((b[1]-b[0]+1)*(b[3]-b[2]+1)>64){nagai.push(j);continue}for(let u=b[0];u<=b[1];u++)for(let v=b[2];v<=b[3];v++)cnt[u*g+v+1]++}
+ for(let j=0;j<g*g;j++)cnt[j+1]+=cnt[j];const ix=new Uint32Array(cnt[g*g]),po=cnt.slice(),na=new Uint8Array(N);for(const j of nagai)na[j]=1;
+ for(let j=0;j<N;j++){if(na[j])continue;const b=bb(j);for(let u=b[0];u<=b[1];u++)for(let v=b[2];v<=b[3];v++)ix[po[u*g+v]++]=j}
+ const kesu=new Set(o.kesu||[]);return{raw,o,N,a,sl,tx,kz,kt,g,x0,y0,cx_,cy_,cl,cnt,ix,nagai,in_:new Uint32Array(N),st:0,mi:raw.layers.map(n=>!kesu.has(n)),box:[qx[0],qx[2],qy[0],qy[2]],mid:[qx[1],qy[1]]}}
+/* 見えている四角に掛かる線だけを渡す */
+function dxfMawaru(d,x1,x2,y1,y2,f){const s=++d.st,a=d.a,t=j=>{if(d.in_[j]===s)return;d.in_[j]=s;if(!d.mi[d.sl[j]])return;const p=j*4;if(Math.max(a[p],a[p+2])<x1||Math.min(a[p],a[p+2])>x2||Math.max(a[p+1],a[p+3])<y1||Math.min(a[p+1],a[p+3])>y2)return;f(p,j)};
+ for(const j of d.nagai)t(j);for(let u=d.cl(x1,d.x0,d.cx_);u<=d.cl(x2,d.x0,d.cx_);u++)for(let v=d.cl(y1,d.y0,d.cy_);v<=d.cl(y2,d.y0,d.cy_);v++)for(let i=d.cnt[u*d.g+v];i<d.cnt[u*d.g+v+1];i++)t(d.ix[i])}
+/* 図の角と面の点への吸い付き */
+function kado(X,Y,r){let b=null,bd=r;const t=(x,y,na,z)=>{const d=Math.hypot(x-X,y-Y);if(d<bd){bd=d;b={X:x,Y:y,na}}};
+ if(ZU.dxf){const a=ZU.dxf.a;dxfMawaru(ZU.dxf,X-r,X+r,Y-r,Y+r,p=>{t(a[p],a[p+1],'図の角');t(a[p+2],a[p+3],'図の角')})}
+ if(ZU.tin&&ZU.tin.d.points.size<=50000)for(const p of ZU.tin.d.points.values())t(p.north,p.east,'面の点');return b}
+/* 図面は 1 度 裏の紙に描き、動く間はその紙をずらして回すだけにする。拡大が替わる・端まで動く・層を替える時だけ描き直す */
+let ura=null,uv=null,yubi=false;
+function zuShita(){const d=ZU.dxf,T=ZU.tin;if(d||T){const R=Math.hypot(W,H)/2,m=gyaku(W/2,H/2),ra=uv?sc/uv.sc:0,ok=uv&&uv.ver===zuVer&&uv.R===R&&uv.D===D&&(yubi?ra>.4&&ra<2.5:Math.abs(ra-1)<1e-9)&&(yubi||Math.hypot(m[0]-uv.X,m[1]-uv.Y)*sc<R*.4);if(!ok)uraKaku(m,R);
+  const p=e2(uv.X,uv.Y),z=uv.side*sc/uv.sc;cx.save();cx.translate(p[0],p[1]);cx.rotate(-Math.atan2(V.s,V.c));cx.drawImage(ura,-z/2,-z/2,z,z);cx.restore()}
+ if(ZU.al){const L=ZU.al.sen;cx.beginPath();L.forEach((q,i)=>{const p=e2(q[0],q[1]);i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])});cx.strokeStyle='#fff';cx.lineWidth=7;cx.stroke();cx.strokeStyle='#b83a00';cx.lineWidth=4;cx.stroke();
+  const a=ZU.al.d,k=a.stationInterval||20;if(k*sc>=26&&(a.stationEnd-a.staStart)/k<2000){cx.font='700 14px sans-serif';cx.textAlign='left';cx.textBaseline='middle';cx.lineJoin='round';for(let s=a.staStart;s<=a.stationEnd+1e-6;s+=k){const q=NavCore.alignmentPointAt(a,Math.min(s,a.stationEnd));if(q.status!=='OK')continue;const p=e2(q.north,q.east);if(p[0]<0||p[0]>W||p[1]<0||p[1]>H)continue;cx.beginPath();cx.arc(p[0],p[1],4,0,7);cx.fillStyle='#b83a00';cx.fill();const n=sokNaA(a,s);cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(n,p[0]+8,p[1]);cx.fillText(n,p[0]+8,p[1])}}}}
+function uraKaku(m,R){const t0=performance.now(),side=Math.min(Math.ceil(R*2*1.45),1700),px=Math.round(side*D);if(!ura)ura=document.createElement('canvas');if(ura.width!==px){ura.width=ura.height=px}const g=ura.getContext('2d');uv={X:m[0],Y:m[1],sc,ver:zuVer,side,R,D};
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,side,side);const h=side/2/sc,x=Y=>side/2+(Y-uv.Y)*sc,y=X=>side/2-(X-uv.X)*sc,x1=uv.X-h,x2=uv.X+h,y1=uv.Y-h,y2=uv.Y+h;
+ if(ZU.tin){g.beginPath();for(const f of ZU.tin.d.faces){const[a,b,c]=f.vertices;if(Math.max(a.north,b.north,c.north)<x1||Math.min(a.north,b.north,c.north)>x2||Math.max(a.east,b.east,c.east)<y1||Math.min(a.east,b.east,c.east)>y2)continue;g.moveTo(x(a.east),y(a.north));g.lineTo(x(b.east),y(b.north));g.lineTo(x(c.east),y(c.north));g.closePath()}g.fillStyle='#4dabf722';g.fill();g.strokeStyle='#1c7ed688';g.lineWidth=1;g.stroke()}
+ let n=0;const d=ZU.dxf;if(d){const a=d.a,mi=.6/sc;g.beginPath();dxfMawaru(d,x1,x2,y1,y2,p=>{if(Math.abs(a[p]-a[p+2])<mi&&Math.abs(a[p+1]-a[p+3])<mi)return;g.moveTo(x(a[p+1]),y(a[p]));g.lineTo(x(a[p+3]),y(a[p+2]));if(++n%4000===0){g.strokeStyle='#33434f';g.lineWidth=1.2;g.stroke();g.beginPath()}});g.strokeStyle='#33434f';g.lineWidth=1.2;g.stroke();
+  let k=0;g.fillStyle='#33434f';for(const t of d.tx){if(k>=250)break;const s=t.h*sc;if(s<8||s>120||!d.mi[t.l]||t.X<x1||t.X>x2||t.Y<y1||t.Y>y2)continue;g.font='700 '+s.toFixed(1)+'px sans-serif';g.fillText(t.s.slice(0,60),x(t.Y),y(t.X));k++}}
+ window.aruku.sen=n;window.aruku.uraMs=performance.now()-t0;window.aruku.uraN=(window.aruku.uraN||0)+1}
+/* --- 指：1 本でさっと押す＝行き先／1 本でずらす＝地図が動く／2 本＝拡大。ずらした時と 2 本の時は行き先を替えない --- */
+const gyaku=(x,y)=>{const r=(x-V.x)/sc,f=(V.y-y)/sc;return[V.X+f*V.c-r*V.s,V.Y+f*V.s+r*V.c]};
+const yb=new Map();let te=null;
+const hiraki=()=>{const[a,b]=[...yb.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),c:[(a[0]+b[0])/2,(a[1]+b[1])/2]}};
+const basho=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+function jiyuNi(){if(!V)return;const m=gyaku(W/2,H/2);jiyu={X:m[0],Y:m[1],th:Math.atan2(V.s,V.c)};ppm=sc;zentai=false;zenJi()}
+cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;const p=basho(e);if(!yb.size)te={x:p[0],y:p[1],ugoki:false,futa:false};yb.set(e.pointerId,p);if(yb.size>1){te.futa=true;te.hiraki=yb.size===2?hiraki():null}try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointermove',e=>{if(!yb.has(e.pointerId)||!te||!V)return;const m=yb.get(e.pointerId),p=basho(e);yb.set(e.pointerId,p);
+ if(yb.size===1){if(!te.ugoki&&!te.futa&&Math.hypot(p[0]-te.x,p[1]-te.y)<10)return;if(te.futa&&!te.ugoki&&Math.hypot(p[0]-m[0],p[1]-m[1])<1)return;if(!te.ugoki){te.ugoki=true;jiyuNi()}if(!jiyu)jiyuNi();yubi=true;zurasu(p[0]-m[0],p[1]-m[1])}
+ else if(yb.size===2){te.ugoki=true;if(!jiyu)jiyuNi();yubi=true;const{d,c}=hiraki(),h=te.hiraki;if(h&&h.d>8){zurasu(c[0]-h.c[0],c[1]-h.c[1]);const k=Math.min(61/ppm,Math.max(.05/ppm,d/h.d)),dx=c[0]-W/2,dy=c[1]-H/2,t=jiyu.th,f=1/ppm-1/(ppm*k),r=dx*f,u=-dy*f;jiyu.X+=u*Math.cos(t)-r*Math.sin(t);jiyu.Y+=u*Math.sin(t)+r*Math.cos(t);ppm*=k}te.hiraki={d,c}}
+ kaku()});
+function zurasu(dx,dy){const t=jiyu.th,r=-dx/ppm,u=dy/ppm;jiyu.X+=u*Math.cos(t)-r*Math.sin(t);jiyu.Y+=u*Math.sin(t)+r*Math.cos(t)}
+function yubiOwari(e,yame){if(!yb.has(e.pointerId))return;const p=basho(e);yb.delete(e.pointerId);if(te)te.hiraki=null;if(yb.size)return;const t=te;te=null;yubi=false;kaku();if(!yame&&t&&!t.ugoki&&!t.futa&&Math.hypot(p[0]-t.x,p[1]-t.y)<10)try{osu(p[0],p[1])}catch(x){shippai(x.message)}}
+cv.addEventListener('pointerup',e=>yubiOwari(e,false));cv.addEventListener('pointercancel',e=>yubiOwari(e,true));
+/* --- 図面を押す → そこが行き先 --- */
+function osu(x,y){if(!V||fudaNa==='muki')return;let m=null,d=24;for(const p of TEN){if(p.id==='o')continue;const q=e2(p.X,p.Y),k=Math.hypot(q[0]-x,q[1]-y);if(k<d){d=k;m=p}}
+ if(m){iku(m.id);if(mode)m.t!==null?suFuda(m.t,m.j):osuFuda(m.id);return}
+ const w=gyaku(x,y),k=sc>=2?kado(w[0],w[1],12/sc):null;S.osu={X:k?k.X:w[0],Y:k?k.Y:w[1],moto:k?k.na:'',nama:[w[0],w[1]],sai:1/sc};tenTsukuru();iku('o');if(mode)osuFuda('o')}
+function osuFuda(id){const p=TEN.find(q=>q.id===id);if(!p){toji();return}const r=shirabe(p.X,p.Y),o=id==='o'?S.osu:null,z=p.z!==null?p.z.toFixed(3)+' m':(p.rui==='SIMA'?'高さなし':r.zNashi);
+ fuda('osu','<h2>'+esc(p.na)+' へ</h2><table><tr><td>X（北）　Y（東）</td><td>'+kn(p.X,3)+'　'+kn(p.Y,3)+'</td></tr><tr><td>測点</td><td>'+esc(r.sok||r.sokNashi)+'</td></tr><tr><td>左右の離れ</td><td>'+(r.hana===null?'―':hanaNa(r.hana))+'</td></tr><tr><td>設計の高さ</td><td id="oz">'+esc(z)+'</td></tr></table><p class="sm">元：'+esc((r.sokMoto?'測点＝'+r.sokMoto:'測点＝資料なし')+'／高さ＝'+(p.z===null?'資料なし':p.zMoto))+(o?'。'+(o.moto?o.moto+'に吸い付いた。':'')+'押せる細かさ 1 画素＝'+nagasa(o.sai)+'（拡大すると細かくなる）':'')+'</p>'+
+ (o?'<input id="on" type="text" autocomplete="off" maxlength="24" style="font-size:20px" value="足した点'+(S.tasuN+1)+'"><div class="g2"><button class="k" id="u1">足した点に残す</button>'+(o.moto?'<button class="k s" id="u2">吸い付かず、押した所そのもの</button>':'<button class="k s" id="u4">行き先をやめる</button>')+'</div>':p.rui==='足した点'?'<button class="k r w" id="u5">この足した点を消す</button>':'')+'<button class="k o w" id="u3">閉じて、ここへ歩く</button>');
+ on('u1',()=>{const na=$('on').value.replace(/[,\r\n\t"]/g,' ').trim()||'足した点'+(S.tasuN+1);S.tasuN++;S.tasu.push({k:S.tasuN,na,X:p.X,Y:p.Y,z:p.z,zMoto:p.zMoto||''});S.osu=null;S.sel='t:'+S.tasuN;chaku=null;tenTsukuru();hozon();osuFuda(S.sel)});
+ on('u2',()=>{S.osu={...o,X:o.nama[0],Y:o.nama[1],moto:''};tenTsukuru();iku('o');osuFuda('o')});on('u4',()=>{S.osu=null;S.sel=null;chaku=null;tenTsukuru();hozon();toji()});
+ on('u5',()=>{const k=+id.slice(2);S.tasu=S.tasu.filter(t=>t.k!==k);S.sel=null;chaku=null;tenTsukuru();hozon();toji()});on('u3',()=>{jiyu=null;zenJi();toji()})}
+/* --- 足した点を SIMA（cp932）で書き出す。端末の中へ置くだけ --- */
+let CP=null;
+function cp932(s){if(!CP){CP=new Map();const d=new TextDecoder('shift_jis'),b=new Uint8Array(2);for(let h=0x81;h<=0xFC;h++){if(h>=0xA0&&h<0xE0||h===0xED||h===0xEE||h>=0xF0&&h<0xFA)continue;for(let l=0x40;l<=0xFC;l++){if(l===0x7F)continue;b[0]=h;b[1]=l;const c=d.decode(b);if(c.length===1&&c!=='\uFFFD'&&!CP.has(c))CP.set(c,[h,l])}}for(let i=0;i<63;i++)CP.set(String.fromCharCode(0xFF61+i),[0xA1+i])}
+ const o=[];let ng=0;for(const c of s){const n=c.codePointAt(0);if(n<128)o.push(n);else if(CP.has(c))o.push(...CP.get(c));else{o.push(63);ng++}}return{b:new Uint8Array(o),ng}}
+function simaKaku(L){const f=v=>v.toFixed(3),d=new Date(),h=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');return['G00,04,'+h+',','Z01,,','A00,',...L.map((p,i)=>`A01,${String(i+1).padStart(5,' ')},${p.na},${f(p.X)},${f(p.Y)},${p.z===null?'':f(p.z)},`),'A99,','G99,'].join('\r\n')+'\r\n'}
+window.aruku.simaKaku=simaKaku;window.aruku.cp932=s=>[...cp932(s).b];
+function kakidasu(){const L=S.tasu;if(!L.length)return;const t=simaKaku(L),b=cp932(t),na='tashita_ten.sim';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b.b],{type:'application/octet-stream'}));a.download=na;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ fuda('kaki','<h2>SIMA を書き出しました　'+L.length+' 点</h2><p>'+na+' を、この端末のダウンロードの箱へ置きます。外へは送りません。</p>'+(b.ng?'<p class="ak">SIMA（cp932）に無い字 '+b.ng+' 字は ? にしました。</p>':'')+'<p class="sm">箱に無い時は、下の字を写してください。スマホの指で押した点です。杭の位置出しに使わない。</p><textarea id="kt" readonly style="width:100%;height:120px;font-size:12px"></textarea><button class="k w" id="f1">閉じる</button>');$('kt').value=t;on('f1',toji)}
+/* --- ファイルを読む入口は 1 つ（中身を見て振り分ける） --- */
+function jiHodoku(buf){const b=new Uint8Array(buf);try{return new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){return new TextDecoder('shift_jis').decode(b)}}
+const matsu=()=>new Promise(r=>setTimeout(r,30));
+async function fairuYomu(fs){const ke=[];let dx=null,si=null;
+ for(const f of fs){const sm=/\.sim$/i.test(f.name),dm=s=>{if(sm&&fs.length===1)si=[{err:s},f.name];else ke.push([f.name,s])};try{if(sm&&f.size>5e6){dm('ファイルが大きすぎます（5 MB まで）');continue}if(f.size>6e7){ke.push([f.name,'大きすぎます（60 MB まで）']);continue}
+  if(f.size>5e5){fuda('yomu','<h2>読んでいます…</h2><p id="yn"></p>');tx('yn',f.name+'　'+(f.size/1e6).toFixed(1)+' MB');await matsu()}
+  const buf=await f.arrayBuffer(),t0=performance.now(),at=new TextDecoder('latin1').decode(new Uint8Array(buf,0,Math.min(4000,buf.byteLength)));
+  if(/^AC10\d\d/.test(at))throw Error('DWG は読めません。DXF（文字の形）で出し直してください');if(/^AutoCAD Binary DXF/.test(at))throw Error('DXF の 2 進の形は読めません。文字の形（ASCII）で出し直してください');if(/^\s*ISO-10303/.test(at))throw Error('SFC・P21 は読めません。DXF で出し直してください');
+  if(/<LandXML\b|TSFormControlData|<RoadGmxml/i.test(at)||/^\s*(\uFEFF|ï»¿)?<\?xml/.test(at)){const t=jiHodoku(buf);let n=0;S.zu=S.zu||{};const er=[];
+   if(/<(?:[\w-]+:)?Alignment\b/i.test(t))try{ZU.al=alTsukuru(t,f.name);S.zu.al={na:f.name};zuOku('al',t);n++;ke.push([f.name,null,'線形 '+(ZU.al.d.name)+'　長さ '+(ZU.al.d.stationEnd-ZU.al.d.staStart).toFixed(3)+' m'])}catch(e){er.push('線形：'+e.message)}
+   if(/<Surface\b/i.test(t))try{const T=tinTsukuru(t,f.name);ZU.tin=T;S.zu.tin={na:f.name};zuOku('tin',t);n++;const c=/^\s*(\d+)/.exec(T.d.meta.coordinateSystem||'');ke.push([f.name,null,'設計の面 '+T.d.meta.surfaceName+'　点 '+T.d.points.size+'・三角 '+T.d.faces.length+(T.d.errors.length?'・読めなかった物 '+T.d.errors.length:'')+(c&&+c[1]!==2?'　★第'+c[1]+'系と書いて在ります（ここは第2系）':'')])}catch(e){er.push('面：'+e.message)}
+   zuVer++;for(const e of er)ke.push([f.name,e]);if(!n&&!er.length)ke.push([f.name,'線形も面も入っていません'])}
+  else if(/(^|\n)\s*SECTION\s*(\r?\n)/.test(at)||/\.dxf$/i.test(f.name)){const t=jiHodoku(buf),r=dxfYomu(t);dx={na:f.name,t,r,ms:performance.now()-t0}}
+  else{const r=f.size>5e6?{err:'ファイルが大きすぎます（5 MB まで）'}:simaYomu(buf);si=[r,f.name];if(fs.length>1){if(r.err||!r.ten.length)ke.push([f.name,r.err||'A01 の行（点）が 1 つもありません']);else ke.push([f.name,null,'SIMA '+r.ten.length+' 点'])}}
+ }catch(e){dm((sm?'ファイルが読めません：':'')+e.message)}}
+ tenTsukuru();hozon();if(si&&(fs.length===1||(!si[0].err&&si[0].ten.length))){simaKekka(si[0],si[1]);if(fs.length===1)return}
+ const h=ke.map(k=>'<p class="'+(k[1]?'ak':'')+'">'+esc(k[0])+'：'+esc(k[1]?'読めませんでした。'+k[1]:k[2])+'</p>').join('');
+ if(dx){dxfErabu(dx,h);return}
+ fuda('yomi','<h2>読んだ物</h2>'+h+'<button class="k o w" id="f1">地図を見る</button>');on('f1',()=>{zentai=true;jiyu=null;zenJi();toji()});kaku()}
+/* 向き・単位・縮尺は、読んだ時に 1 回だけ見せる */
+function dxfErabu(dx,mae){const r=dx.r,o=dx.o||{axis:'en',unit:{4:'mm',5:'cm',6:'m'}[r.ins]||'m',bai:1};const moto=()=>P?[P.X,P.Y,'今いる所']:TEN.length?[TEN[0].X,TEN[0].Y,'登録した点']:ZU.al?[...ZU.al.sen[0],'線形の始め']:null;
+ const xs=[],ys=[];for(const p of r.paths)if(xs.length<50000){xs.push(p.pts[0].e);ys.push(p.pts[0].n)}const md=a=>a.slice().sort((a,b)=>a-b)[a.length>>1],mx=md(xs),my=md(ys),mid=q=>{const k=TANI[q.unit]*q.bai;return q.axis==='en'?[my*k,mx*k]:[mx*k,my*k]},b=moto(),to=q=>{const m=mid(q);return b?Math.hypot(m[0]-b[0],m[1]-b[1]):null};
+ if(!dx.o&&b&&to({...o,axis:'ne'})<to(o)*.5)o.axis='ne';dx.o=o;let nl=0;for(const p of r.paths)nl+=p.pts.length-1;const nai=Object.entries(r.nai).sort((a,b)=>b[1]-a[1]);
+ const bt=(i,q,s)=>'<button class="k '+(Object.keys(q).every(k=>o[k]===q[k])?'o':'s')+'" id="'+i+'">'+s+(()=>{const d=to({...o,...q});return d===null?'':'<br><span class="sm">'+b[2]+'から '+nagasa(d)+'</span>'})()+'</button>';
+ fuda('dxf','<h2>図面を読みました</h2>'+(mae||'')+'<p><span id="dn"></span><br>線 '+nl.toLocaleString()+'・字 '+r.texts.length.toLocaleString()+'・層 '+r.layers.length+'</p>'+(nai.length||r.maru?'<p class="ki" id="dk">出せない物：'+esc((nai.map(x=>x[0]+' '+x[1]).join('・')||'なし'))+(r.maru?'／丸みの在る折れ線 '+r.maru+' か所は真っすぐに描く':'')+'</p>':'<p class="sm" id="dk">出せない物：なし</p>')+
+ '<b>図の X と Y の向き</b><div class="g2" style="margin-top:4px">'+bt('d_en',{axis:'en'},'X＝東・Y＝北<br>（ふつうの CAD）')+bt('d_ne',{axis:'ne'},'X＝北・Y＝東<br>（測量の座標）')+'</div><b>単位'+(r.ins?'':'（図に書いて無い）')+'</b><div class="g3">'+bt('d_m',{unit:'m'},'m')+bt('d_cm',{unit:'cm'},'cm')+bt('d_mm',{unit:'mm'},'mm')+'</div><b>縮尺（実寸＝1。1/500 の紙の大きさなら 500）</b><input id="db" type="text" inputmode="decimal" style="font-size:20px;padding:4px 8px" value="'+o.bai+'"><p class="sm" id="dm"></p><button class="k o w" id="d9">これで地図に出す</button><button class="k h w" id="d8">やめる</button>');
+ tx('dn',dx.na);const m=mid(o);tx('dm','この選びで、図の真ん中＝X '+kn(m[0],1)+'　Y '+kn(m[1],1));const s=q=>{dx.o={...o,...q};const y=$('fuda').scrollTop;dxfErabu(dx,mae);$('fuda').scrollTop=y};
+ on('d_en',()=>s({axis:'en'}));on('d_ne',()=>s({axis:'ne'}));for(const u of['m','cm','mm'])on('d_'+u,()=>s({unit:u}));
+ $('db').onchange=()=>{const v=Number($('db').value.normalize('NFKC'));s({bai:v>0&&isFinite(v)?v:1})};on('d8',toji);
+ on('d9',()=>{const v=Number($('db').value.normalize('NFKC')),oo={na:dx.na,axis:o.axis,unit:o.unit,bai:v>0&&isFinite(v)?v:1,kesu:dx.kesu||r.off.slice()};ZU.dxf=dxfTsukuru(r,oo);ZU.dxf.t=dx.t;S.zu=S.zu||{};S.zu.dxf=oo;zuVer++;if(!dx.ato)zuOku('dxf',dx.t);hozon();zentai=true;jiyu=null;zenJi();souErabu()})}
+function souErabu(){const d=ZU.dxf;if(!d){toji();return}const L=d.raw.layers.map((n,i)=>[n,i,d.kz[i]+d.kt[i]]).filter(x=>x[2]).sort((a,b)=>b[2]-a[2]),kei=()=>{let a=0;d.mi.forEach((m,i)=>{if(m)a+=d.kz[i]});tx('sn','出している線 '+a.toLocaleString()+' ／ '+d.N.toLocaleString()+' 本')};
+ fuda('sou','<h2>図面の層　'+L.length+'</h2><p id="sn"></p><div class="g3"><button class="k s" id="l1">全部出す</button><button class="k s" id="l2">全部消す</button><button class="k o" id="l3">地図を見る</button></div><div style="margin-top:6px">'+L.map(([n,i,k])=>`<button class="ten ${d.mi[i]?'o':''}" data-l="${i}"><b><span>${d.mi[i]?'☑':'☐'}</span> ${esc(n)}</b><i>${k.toLocaleString()}</i></button>`).join('')+'</div><button class="k h w" id="l4">向き・単位を選び直す</button>');kei();
+ const ka=()=>{S.zu.dxf.kesu=d.raw.layers.filter((n,i)=>!d.mi[i]);zuVer++;hozon();kei();kaku()},mo=b=>{const m=d.mi[+b.dataset.l];b.classList.toggle('o',m);b.querySelector('span').textContent=m?'☑':'☐'},B=[...$('fuda').querySelectorAll('.ten')];
+ for(const b of B)b.onclick=()=>{const i=+b.dataset.l;d.mi[i]=!d.mi[i];mo(b);ka()};const z=v=>{d.mi.fill(v);B.forEach(mo);ka()};on('l1',()=>z(true));on('l2',()=>z(false));on('l3',toji);on('l4',()=>dxfErabu({na:d.o.na,r:d.raw,t:null,ato:true,o:{axis:d.o.axis,unit:d.o.unit,bai:d.o.bai},kesu:S.zu.dxf.kesu}))}
+
+/* ===== 国土地理院の写真（［写真を出す］を押した時だけ取りに行く） ===== */
+const tiles=new Map();let Z=18,TN=2**18;
+const tLon=x=>x/TN*360-180,tLat=y=>Math.atan(Math.sinh(Math.PI*(1-2*y/TN)))/RAD;
+function shaKaku(){
+ Z=Math.min(18,Math.max(5,18+Math.floor(Math.log2(sc/1.4))));TN=2**Z;const cl=zentai||jiyu?TM.inv(V.X,V.Y):[P.lat,P.lon],r=Math.hypot(W,H)/sc/(zentai?2:1),dl=r/111000,do_=dl/Math.cos(cl[0]*RAD),X=l=>Math.floor((l+180)/360*TN),Y=l=>Math.floor((1-Math.asinh(Math.tan(l*RAD))/Math.PI)/2*TN);let ok=0,ng=0;
+ for(let x=X(cl[1]-do_);x<=X(cl[1]+do_);x++)for(let y=Y(cl[0]+dl);y<=Y(cl[0]-dl);y++){
+  const a=TM.fw(tLat(y),tLon(x)),b=TM.fw(tLat(y),tLon(x+1)),c=TM.fw(tLat(y+1),tLon(x)),A=e2(a[0],a[1]),B=e2(b[0],b[1]),C=e2(c[0],c[1]),E=[B[0]+C[0]-A[0],B[1]+C[1]-A[1]],xs=[A[0],B[0],C[0],E[0]],ys=[A[1],B[1],C[1],E[1]];
+  if(Math.max(...xs)<0||Math.min(...xs)>W||Math.max(...ys)<0||Math.min(...ys)>H)continue;
+  const k=Z+'/'+x+'/'+y;let t=tiles.get(k);if(t&&t.ng&&performance.now()-t.ng>30000){tiles.delete(k);t=null}
+  if(!t){t={i:new Image(),ok:false,ng:0};const u=t;t.i.onload=()=>{u.ok=true;kaku()};t.i.onerror=()=>{u.ng=performance.now();kaku()};t.i.src='https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/'+k+'.jpg'}else tiles.delete(k);
+  tiles.set(k,t);while(tiles.size>24){const f=tiles.keys().next().value;const u=tiles.get(f);u.i.onload=u.i.onerror=null;tiles.delete(f)}
+  if(t.ng)ng++;if(!t.ok)continue;ok++;cx.setTransform(D*(B[0]-A[0])/256,D*(B[1]-A[1])/256,D*(C[0]-A[0])/256,D*(C[1]-A[1])/256,D*A[0],D*A[1]);cx.drawImage(t.i,0,0,256.5,256.5)}
+ cx.setTransform(D,0,0,D,0,0);taiMsg=ng&&!ok?'写真が取れません。線だけで動きます':''}
+
+/* ===== 下から出る札 ===== */
+function fuda(na,h,zen){fudaNa=na;const f=$('fuda');f.className=zen?'z':'';f.innerHTML=h;f.style.display='block';f.scrollTop=0}
+function toji(){fudaNa='';$('fuda').style.display='none';$('fuda').innerHTML='';kaku()}
+const on=(i,f)=>{const e=$(i);if(e)e.onclick=()=>{try{f()}catch(x){shippai(x.message)}}};
+const TSUKAI='<p>1　［ここを始点にする］を押すと、今いる所から前へ 40 m の道が置かれる。</p><p>2　矢の向きへ歩く。距離・座標・高さは、歩くとかわる。</p><p>3　点か図面を押すと、そこへ案内する。着いたら次の点へ。</p>';
+function shippai(m){fuda('shippai','<h2>画面の中で失敗が出ました</h2><p class="sm" id="sm1"></p><p>線と高さは残っています。［続ける］で戻ります。くり返す時は、この字を窓口へ見せてください。</p><button class="k w" id="f1">続ける</button>');tx('sm1',String(m));on('f1',toji)}
+function kankyo(){const p=location.protocol,lo=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+ if(window.ARUKU_SOTO)return'';
+ if(!navigator.geolocation)return'<b>このブラウザには位置の働きがありません。</b><br>次にする事：Chrome で開く。動きだけなら［ためしに歩く］。';
+ if(p==='https:'||(p==='http:'&&lo))return'';
+ if(p==='http:')return'<b>https でないため、ブラウザが位置を渡しません。</b><br>次にする事：窓口へ「https でない」と伝える。動きだけなら［ためしに歩く］。';
+ return'<b>ファイルを直に開いているため、位置の許しが出ない事があります。</b><br>次にする事：1 回［始める］を試す。だめなら窓口へ「位置が出ない」と伝える。動きだけなら［ためしに歩く］。'}
+function hajime(){mode='';yomu();zuModosu();const k=kankyo(),nt=TEN.filter(p=>p.id!=='o').length,ato=nt||(S.zu&&Object.keys(S.zu).length)||S.osu;
+ const bt='<button class="k o w" id="h1">'+(ato?'続きから始める':'始める（位置を使う）')+'</button><button class="k w" id="h2">ためしに歩く（にせの位置）</button>';
+ if(ato){fuda('hajime','<h2>登録した点 '+nt+' 個'+(S.zu&&Object.keys(S.zu).length?'・図面あり':'')+'</h2>'+(k?'<p class="ki sm" id="riyu">'+k+'</p>':'')+bt);
+  /* 前に位置を許していれば、押さずに始まる */
+  try{if(!k&&!window.ARUKU_SOTO&&navigator.permissions)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&fudaNa==='hajime'&&!mode)honto()}).catch(()=>{})}catch(e){}}
+ else fuda('hajime','<h2 style="font-size:32px;margin-top:10px">座標へ歩く　試し</h2><p>スマホを持って歩き、点へ行けるか・高さ・数量を手で確かめる物です。</p>'+(k?'<p class="ki" id="riyu">'+k+'</p>':'')+'<h2 style="margin-top:14px">使い方</h2>'+TSUKAI+bt+'<p class="sm">位置も図面も SIMA も、この端末の外へ出ません。［写真を出す］を押した時だけ、近くの写真を国土地理院へ取りに行きます。</p><p class="ak">スマホの位置は数 m ずれます（AI の考え・端末でまだ測っていません）。杭の位置出しや高さの管理に使わない。</p>',true);
+ on('h1',honto);on('h2',tameshi);kaku()}
+/* 本当の位置 */
+let wid=null,bandT=0;
+const TOMARI={1:['位置の許しが出ていません','画面の上の鍵のしるし（または 端末の設定 → アプリ → Chrome → 権限）で「位置情報」を許し、［もう一度］を押す。'],2:['位置が取れません','端末の「位置情報」が入りか見て、空の見える所へ出て［もう一度］を押す。'],3:['位置がまだ来ません','空の見える所で 1 分ほど待つ。来なければ［もう一度］を押す。']};
+function tomari(c,m){const t=TOMARI[c]||TOMARI[2];err=t[0];kaku();if(fudaNa&&fudaNa!=='tomari')return;const k=kankyo();
+ fuda('tomari','<h2>'+t[0]+'</h2>'+(k?'<p class="ki">'+k+'</p>':'<p class="ak">次にする事：'+t[1]+'</p>')+'<p class="sm" id="sm2"></p><div class="g2"><button class="k o w" id="q1">もう一度</button><button class="k w" id="q2">ためしに歩く</button></div><button class="k s w" id="q3">閉じて待つ</button>');tx('sm2',m?'ブラウザの字：'+m:'');on('q1',honto);on('q2',tameshi);on('q3',toji)}
+function kara(){P=null;jiyu=null;zentai=false;zenJi();uke=0;muki=null;mukiMoto='';ank=null;tobi=null;err=''}
+function mihari(){if(wid!==null)try{navigator.geolocation.clearWatch(wid)}catch(e){}wid=null;
+ if(window.ARUKU_SOTO)return;
+ if(!navigator.geolocation){tomari(2,'位置の働きがありません');return}
+ try{wid=navigator.geolocation.watchPosition(p=>{if(mode!=='h')return;const c=p.coords;window.arukuIchi({lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude,altAcc:c.altitudeAccuracy,heading:c.heading,speed:c.speed,t:p.timestamp});if(fudaNa==='tomari')toji()},
+  e=>{if(mode!=='h')return;if(P&&e.code!==1){err=TOMARI[e.code]?TOMARI[e.code][0]:'位置が取れません';kaku()}else tomari(e.code,e.message)},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){tomari(2,e.message)}}
+let muKiku=false;
+function honto(){simTome();mode='h';kara();yomu();zuModosu();toji();
+ clearTimeout(bandT);bandT=setTimeout(()=>{if(mode==='h'&&!P&&!fudaNa)tomari(3,'')},25000);
+ try{const DE=window.DeviceOrientationEvent;if(DE&&typeof DE.requestPermission==='function')DE.requestPermission().then(r=>{if(r==='granted')muHajime()}).catch(()=>{});else muHajime()}catch(e){}
+ mihari();nemuru();kaku()}
+function muHajime(){if(muKiku)return;muKiku=true;addEventListener('deviceorientationabsolute',muUke);addEventListener('deviceorientation',muUke)}
+/* 画面が消えない工夫（使える時だけ） */
+let wl=null;async function nemuru(){try{if(navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen')}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden||!mode)return;nemuru();if(mode==='h'&&performance.now()-uke>10000)mihari();kaku()});
+/* ためしに歩く */
+let sim=null;
+function simTome(){if(sim)clearInterval(sim.i);sim=null}
+function tameshi(){simTome();if(wid!==null)try{navigator.geolocation.clearWatch(wid)}catch(e){}wid=null;clearTimeout(bandT);mode='t';kara();yomu();zuModosu();toji();
+ const R=S.road,c=R?Math.cos(R.a*RAD):0,s=R?Math.sin(R.a*RAD):0;sim={X:R?R.X-6*c:ZU.al?ZU.al.sen[0][0]-5:100,Y:R?R.Y-6*s:ZU.al?ZU.al.sen[0][1]-3:100,a:R?R.a:30,n:0,acc:3,i:0};sim.i=setInterval(simHo,500);simHo();nemuru()}
+function simHo(){const m=sim;m.n++;const t=selTen();if(t&&fudaNa!=='muki'){const dx=t.X-m.X,dy=t.Y-m.Y,d=Math.hypot(dx,dy);if(d>300){m.X=t.X-15;m.Y=t.Y-4;m.a=20}else if(d>.02){const w=Math.min(d,.6);m.X+=dx/d*w;m.Y+=dy/d*w;if(d>.6)m.a=Math.atan2(dy,dx)/RAD}}
+ const k=m.acc>.1?.7:.012,x=m.X+k*Math.sin(m.n/11),y=m.Y+k*Math.cos(m.n/7),l=TM.inv(x,y),g=40+.02*(m.X-100)+.01*(m.Y-100);
+ window.arukuIchi({lat:l[0],lon:l[1],acc:m.acc,alt:g+34.5+(m.acc>.1?.15*Math.sin(m.n/9):0),altAcc:m.acc>.1?4:.03,t:Date.now()});muRec(m.a+3*Math.sin(m.n/5),'ためし')}
+
+/* ===== 釦 ===== */
+const atarashii=()=>P&&performance.now()-uke<=5000;
+function shiten(){if(!atarashii()){fuda('mada','<h2>位置がまだ来ていません</h2><p>空の見える所で、上の帯に「誤差」が出てから、もう一度押してください。</p><button class="k w" id="f1">閉じる</button>');on('f1',toji);return}
+ if(S.road){fuda('oki','<h2>今の線を、ここへ置きかえますか</h2><p>前の線は消えます。合わせた高さは残ります。</p><div class="g2"><button class="k o w" id="f1">置きかえる</button><button class="k s w" id="f2">やめる</button></div>');on('f1',oku);on('f2',toji);return}oku()}
+function oku(){if(!P){toji();return}const r=ima();S.road={X:P.X,Y:P.Y,a:muki===null?0:Math.round(muki*10)/10,z:r.G,mi:r.Gh==='mi'};S.sel='m:20:1';S.sumi=S.sumi.filter(x=>x[0]!=='m');chaku=null;tenTsukuru();hozon();mukiFuda(muki===null?'向きが取れません。北へ向けて置きました。下の釦で回してください。':'向き＝'+mukiMoto)}
+function mukiFuda(s){fuda('muki','<h2>線の向き　<span id="mk"></span></h2><p id="mm"></p><div class="g4"><button class="k" id="m1">左へ<br>10度</button><button class="k" id="m2">左へ<br>1度</button><button class="k" id="m3">右へ<br>1度</button><button class="k" id="m4">右へ<br>10度</button></div><button class="k s w" style="font-size:18px" id="m5">まっすぐ歩いた先で押す：今いる所へ向ける</button><button class="k o w" id="m6">これで決める</button>');tx('mm',s+(P&&P.acc!==null&&P.acc>10?'　誤差が大きい所で置きました（'+gosa(P.acc)+'）':''));
+ const mw=d=>{S.road.a=m360(S.road.a+d);tenTsukuru();hozon();kaku()};on('m1',()=>mw(-10));on('m2',()=>mw(-1));on('m3',()=>mw(1));on('m4',()=>mw(10));
+ on('m5',()=>{const dx=P?P.X-S.road.X:0,dy=P?P.Y-S.road.Y:0,d=Math.hypot(dx,dy);if(d<5){tx('mm','始点から 5 m より先へ歩いてから押してください（今 '+nagasa(d)+'）');return}S.road.a=m360(Math.atan2(dy,dx)/RAD);tenTsukuru();hozon();tx('mm','今いる所へ向けました');kaku()});on('m6',toji);kaku()}
+let kazu=60,tasuDake=false;
+const ERA='<button class="k w" id="f2">図面・点を読む（DXF・XML・SIMA）</button>';
+function erabu(){const T0=TEN.filter(p=>p.id!=='o');if(!T0.length){fuda('erabu0','<h2>点がまだありません</h2><p>道は 3 つです。図面を読んだ後は、地図を押すだけで行き先になります。</p><button class="k o w" id="f3">ここを始点に、練習の線を置く</button>'+ERA+'<button class="k h w" id="f1">閉じる</button>');on('f3',shiten);on('f2',fairuErabu);on('f1',toji);return}
+ if(!S.tasu.length)tasuDake=false;const T=tasuDake?T0.filter(p=>p.rui==='足した点'):T0,L=P?T.map(p=>[p,tooi(p)]).sort((a,b)=>a[1]-b[1]):T.map(p=>[p,null]);
+ fuda('erabu','<h2>'+(tasuDake?'足した点':'点')+'の一覧（'+(P?'近い順':'位置待ち・登録の順')+'）'+T.length+' 個</h2><p class="sm">点を押すと、そこへ案内します。</p>'+(S.tasu.length?'<div class="g2" style="margin:0 0 6px"><button class="k s" id="f5">'+(tasuDake?'全部の点を出す':'足した点だけ（'+S.tasu.length+'）')+'</button><button class="k g" id="f6">足した点を SIMA で書き出す</button></div>':'')+L.slice(0,kazu).map(([p,d])=>`<button class="ten ${p.id===S.sel?'o':''}" data-id="${p.id}"><b>${S.sumi.includes(p.id)?'✓ ':''}${esc(p.na)}</b><i>${d===null?'―':nagasa(d)}</i><u>${p.sok?'測点 '+esc(p.sok)+'　':''}${p.mi?'計画高は、地面の高さを入れた後に出る':kei(p.z)}　${p.rui}</u></button>`).join('')+(L.length>kazu?'<button class="k s w" id="f4">残り '+(L.length-kazu)+' 個も出す</button>':'')+ERA+'<button class="k h w" id="f1">閉じる</button>');
+ for(const b of $('fuda').querySelectorAll('.ten'))b.onclick=()=>{jiyu=null;zenJi();iku(b.dataset.id);toji()};on('f4',()=>{kazu+=300;erabu()});on('f5',()=>{tasuDake=!tasuDake;erabu()});on('f6',kakidasu);on('f2',fairuErabu);on('f1',()=>{kazu=60;toji()})}
+function sen0(){fuda('mada','<h2>練習の線がまだありません</h2><p>数量は練習の線の数です（SIMA に数量はありません）。先に［ここを始点にする］を押してください。</p><button class="k w" id="f1">閉じる</button>');on('f1',toji)}
+/* ===== SIMA（cp932）を端末の中だけで読む。A01, 番, 点名, X（北）, Y（東）, 高さ ===== */
+function simaYomu(buf){const b=new Uint8Array(buf),utf=b[0]===0xEF&&b[1]===0xBB&&b[2]===0xBF;let s;try{s=new TextDecoder(utf?'utf-8':'shift_jis',{fatal:true}).decode(b)}catch(e){return{err:'字の形が cp932 ではありません'}}
+ const ten=[],dame=[],kazuS=t=>{t=(t||'').normalize('NFKC').trim();return/^[+-]?(\d+\.?\d*|\.\d+)$/.test(t)?Number(t):t===''?null:NaN};let gyo=0,nz=0,zd=0;
+ s.split(/\r\n|\n|\r/).forEach((l,i)=>{const f=l.split(',');if(f[0].trim().toUpperCase()!=='A01')return;gyo++;const X=kazuS(f[3]),Y=kazuS(f[4]);let z=kazuS(f[5]);
+  if(f.length>7||f.length===7&&f[6].trim()!==''||X===null||Y===null||!num(X)||!num(Y)||Math.abs(X)>2e6||Math.abs(Y)>2e6){dame.push(i+1);return}
+  if(z===null)nz++;else if(!num(z)){z=null;zd++}ten.push([(f[2]||'').trim()||'（名なし）',X,Y,z])});
+ return{ten,gyo,dame,nz,zd}}
+window.aruku.simaYomu=simaYomu;
+function fairuErabu(){const e=$('fi');e.value='';e.click()}
+$('fi').onchange=()=>{const f=[...$('fi').files];if(f.length)return fairuYomu(f).catch(e=>shippai(e.message))};
+function simaKyori(){const L=TEN.filter(p=>p.rui==='SIMA');if(!L.length)return['',false];if(!P)return['位置がまだ来ていません。来たら、点までの距離をここに出します。',false];
+ let m=null,d=1e18,g=1e18;for(const p of L){const k=tooi(p);if(k<d){d=k;m=p}g=Math.min(g,Math.hypot(p.Y-P.X,p.X-P.Y))}const gy=d>30&&g<d/2,to=d>1000;
+ return['いちばん近い点まで '+nagasa(d)+'（'+m.na+'）'+(mode==='t'?'　にせの位置からの数':'')+(gy?'　★X と Y を入れ替えると '+nagasa(g)+' に近づきます。ファイルの X と Y が逆でないか、確かめてください。':to?'　遠すぎます。第2系の座標か、X と Y が逆でないか、確かめてください。':'　今いる所と合わない時は、X と Y の逆を疑ってください。'),gy||to]}
+function simaKekka(r,na){if(!r.err&&!r.ten.length)r.err='A01 の行（点）が 1 つもありません';if(!r.err&&r.ten.length>5000)r.err='点が多すぎます（5,000 点まで。'+r.ten.length+' 点）';
+ if(r.err){fuda('sima','<h2>SIMA を読めませんでした</h2><p class="ak" id="sr"></p><p>前の点は、そのまま残っています。</p><button class="k w" id="f1">閉じる</button>');tx('sr',r.err);on('f1',toji);return}
+ const mae=S.sima;S.sima={na,ten:r.ten};S.sel=S.sel&&S.sel[0]!=='s'?S.sel:null;S.sumi=S.sumi.filter(x=>x[0]!=='s');chaku=null;tenTsukuru();hozon();
+ const kj=simaKyori();
+ fuda('sima','<h2>SIMA を読みました　'+r.ten.length+' 点</h2><p id="sr"></p>'+(r.dame.length||r.zd?'<p class="ak" id="sd"></p>':'')+'<p id="sk2" class="'+(kj[1]?'ki':'')+'">'+esc(kj[0])+'</p>'+'<p class="sm">平面直角 第2系・X＝北・Y＝東 として読みました。計画高は SIMA の高さの欄の数です。ファイルは外へ出ません。点はこの端末の中に残り、［ほか・消す］で消せます。</p><button class="k o w" id="f2">近い順の一覧を見る</button><button class="k h w" id="f1">地図を見る</button>'+(mae?'<button class="k s w" id="f7">前の SIMA '+mae.ten.length+' 点に戻す</button>':''));on('f7',()=>{S.sima=mae;S.sel=null;chaku=null;tenTsukuru();hozon();toji()});
+ tx('sr','点の行 '+r.gyo+'・読めた '+r.ten.length+'・高さなし '+r.nz);tx('sd',(r.dame.length?'読めずに入れなかった行（座標の字・欄の数。点名にカンマが在ると欄がずれる）：'+r.dame.slice(0,10).join('、')+(r.dame.length>10?' ほか':'')+'（'+r.dame.length+' 行）　':'')+(r.zd?'高さの字が読めず「高さなし」にした点：'+r.zd:''));on('f2',erabu);on('f1',()=>{zentai=true;jiyu=null;zenJi();toji()});kaku()}
+const zenJi=()=>{const t=zentai||jiyu?'自分へ':'全部';if($('zen').textContent!==t)$('zen').textContent=t};
+function suFuda(t,j){if(!S.road){sen0();return}const a=Math.min(Math.max(Math.floor(t/KAN)*KAN,0),NAGA-KAN),k=suryo(KAN),z=suryo(NAGA);
+ let h=`<h2>${j===null?'今いる区間':tenNa(t,j)}</h2><p>区間 練習+${a}〜+${a+KAN}（${KAN} m）と 全体（${NAGA} m）</p><table><tr><th>幅 ${HABA} m</th><th>厚さ</th><th>区間</th><th>全体</th></tr><tr><td>面積</td><td></td><td>${su(k.m2)} m²</td><td>${su(z.m2)} m²</td></tr>`;
+ k.so.forEach((s,i)=>h+=`<tr><td>${s[0]}</td><td>${su(s[1]*100)} cm</td><td>${su(s[2])} m³</td><td>${su(z.so[i][2])} m³</td></tr>`);
+ h+=`<tr><td>掘る土</td><td>${su(FUKA*100)} cm</td><td>${su(k.hori)} m³</td><td>${su(z.hori)} m³</td></tr></table><p class="sm">練習の数。どの層も幅 ${HABA} m・横は垂直。掘る土は、地面が表層の上と同じ高さの時の数。締固めや土のふくらみは入れていない。</p><div class="g3"><button class="k s" id="s1">◀ 前の区間</button><button class="k s" id="s2">次の区間 ▶</button><button class="k h" id="s3">閉じる</button></div>`+(j===null?'':'<button class="k o w" id="s4">この点へ歩く</button>');
+ fuda('su',h);on('s1',()=>suFuda(Math.max(a-KAN,0),j));on('s2',()=>suFuda(Math.min(a+KAN,NAGA-KAN),j));on('s3',toji);on('s4',()=>{jiyu=null;zenJi();toji()})}
+function koko(){if(!S.road){sen0();return}const r=ima();if(r.sok===null){sen0();return}suFuda(r.sok,null);if(r.sok<0||r.sok>NAGA||!r.naka){const p=document.createElement('p');p.className='ki';p.textContent='今は道の外です。いちばん近い区間を出しました。';$('fuda').insertBefore(p,$('fuda').children[1])}}
+function takaFuda(){let y=0,h='<h2>高さ</h2><p id="tm"></p><input id="ti" type="text" inputmode="decimal" autocomplete="off" placeholder="ここの地面の高さ（m）"><p class="sm">足もとの地面の高さを入れる。図面や SIMA の点を使う時は、本当の高さだけを入れる。練習の線だけの時は 0 でもよい。</p><button class="k o w" id="t9">この高さに合わせる</button><p style="margin-bottom:2px">スマホを持つ高さ（地面から）<span id="ms"></span></p><div class="g3" style="margin:0"><button class="k s" id="mm5">－5 cm</button><input id="mi" type="text" inputmode="decimal" autocomplete="off" style="font-size:22px;text-align:center"><button class="k s" id="mp5">＋5 cm</button></div><p class="sm" id="mq0" style="display:none"></p><button class="k s w" id="mq" style="display:none;font-size:17px">持ち方は同じ（数を直しただけ）</button><table style="margin-top:8px"><tr><th>層の上</th><th>高さ</th><th>足もとの地面から</th></tr>';
+ SOU.forEach((s,i)=>{h+=`<tr><td style="border-left:14px solid ${s[2]};padding-left:8px">${s[0]}の上</td><td id="z${i}">―</td><td id="y${i}">―</td></tr>`;y+=s[1]});
+ h+='<tr><td style="border-left:14px solid #6b4a2b;padding-left:8px">掘る底</td><td id="z4">―</td><td id="y4">―</td></tr></table><p class="sm">練習の表層の上は、始点の地面と同じ高さで平ら（勾配なし）。</p><button class="k h w" id="t8">閉じる</button>';
+ fuda('taka',h);$('mi').value=S.motsu.toFixed(2);tx('ms',S.motsuS?'　推定':'　入れた数');
+ const mq=()=>{const h=S.hos,z=!!h&&h.off!==null&&num(h.m)&&Math.abs(h.m-S.motsu)>1e-9;$('mq').style.display=$('mq0').style.display=z?'block':'none';if(z)tx('mq0','合わせた時は '+h.m.toFixed(2)+' m。今は '+S.motsu.toFixed(2)+' m に持ち替えたと見て、今の地面を出しています。')};mq();on('mq',()=>{S.hos.off+=S.motsu-S.hos.m;S.hos.m=S.motsu;hozon();mq();kaku()});
+ const mo=v=>{if(!num(v)||v<0||v>5){tx('ms','　0〜5 m で入れてください');return}v=Math.round(v*1000)/1000;const R=S.road;if(R&&R.mi&&R.z!==null)R.z+=S.motsu-v;S.motsu=v;S.motsuS=false;$('mi').value=v.toFixed(2);tx('ms','　入れた数');mq();tenTsukuru();hozon();kaku()};
+ on('mm5',()=>mo(S.motsu-.05));on('mp5',()=>mo(S.motsu+.05));$('mi').onchange=()=>{const t=$('mi').value.normalize('NFKC').trim();mo(t===''?NaN:Number(t))};on('t8',toji);on('t9',awase);kaku()}
+function souKaku(r){tx('tm',!P?'位置がまだ来ていません':r.Gh==='mi'?'今は 高さは目安。スマホの高さは標高でない事があります。':r.Gh==='awase'?'合わせ済み　足もとの地面 '+r.G.toFixed(2)+'　誤差 '+gosa(P.altAcc):r.Gh==='man'?(P.alt!==null?'スマホの高さが取れました。もう一度入れると、歩いても変わります。':'スマホが高さを出していないので、入れた所だけの数です。'):'スマホが高さを出していません。入れた所だけの数になります。');
+ let y=0;for(let i=0;i<5;i++){tx('z'+i,r.sekkei===null||r.Gh==='mi'?'―':(r.sekkei-y).toFixed(2));tx('y'+i,r.ue===null?'―':saJi(r.ue-y,r));if(i<4)y+=SOU[i][1]}}
+function awase(){const s=$('ti').value.normalize('NFKC').replace(/[,\s]/g,'').replace(/[−ー―]/g,'-'),v=s===''?NaN:Number(s);
+ if(!num(v)||Math.abs(v)>4000){tx('tm','数が読めません。例：12.34');$('tm').className='ak';fudaNa='taka0';return}
+ if(!atarashii()){tx('tm','位置が止まっています。帯に誤差が出てから、もう一度。');$('tm').className='ak';fudaNa='taka0';return}
+ const mae=S.hos&&S.hos.off!==null?S.hos.off:0;
+ S.hos={off:P.alt===null?null:v+S.motsu-P.alt,man:v,X:P.X,Y:P.Y,m:S.motsu};
+ /* 合わせる前に置いた線は、始点の高さも同じだけ動かす。高さが無いまま置いた線は、入れた高さを始点の高さとする */
+ const R=S.road;if(R){if(R.z===null){R.z=v;R.mi=false}else if(R.mi&&P.alt!==null){R.z+=S.hos.off-mae;R.mi=false}else if(R.mi){R.z=v;R.mi=false}}
+ tenTsukuru();hozon();toji()}
+function hoka(){fuda('hoka','<h2>ほか</h2><div class="g2">'+(S.road?'<button class="k" id="o1">線の向きを直す</button>':'')+(mode==='t'?'<button class="k g" id="o2">にせの誤差を '+(sim&&sim.acc>.1?'2 cm':'3 m')+' にする</button><button class="k o" id="o3">本当の位置にもどす</button>':'<button class="k" id="o4">ためしに歩く</button>')+(ZU.dxf?'<button class="k" id="o7">図面の層をえらぶ</button>':'')+'<button class="k" id="o6">図面・点を読む</button><button class="k r" id="o5">点・図面を消す</button></div><h2 style="margin-top:14px">使い方</h2>'+TSUKAI+'<p class="sm" id="om"></p><button class="k h w" id="o9">閉じる</button>');
+ tx('om','v0.2　向き＝'+(mukiMoto||'取れていません（磁石の向きか、歩くと出ます）')+'　画面を消さない＝'+(wl&&!wl.released?'入り':'使えません')+(shitsu?'　'+shitsu:''));
+ on('o1',()=>mukiFuda('始点を中心に回ります'));on('o6',fairuErabu);on('o7',souErabu);on('o2',()=>{sim.acc=sim.acc>.1?.02:3;toji()});on('o3',()=>{simTome();kara();hajime()});on('o4',tameshi);on('o9',toji);
+ on('o5',()=>{fuda('kesu','<h2>線・点・図面・合わせた高さを消しますか</h2><p>この端末から消えます。戻せません。</p><div class="g2"><button class="k r w" id="f1">消す</button><button class="k s w" id="f2">やめる</button></div>');on('f1',()=>{S=KARA();chaku=null;zentai=false;jiyu=null;for(const q of['dxf','al','tin'])zuOku(q,null);ZU={dxf:null,al:null,tin:null};zuVer++;zenJi();tenTsukuru();try{localStorage.removeItem(KEY())}catch(e){}toji()});on('f2',toji)})}
+on('k1',shiten);on('k2',erabu);on('k3',koko);on('k4',takaFuda);on('t1',takaFuda);on('t2',takaFuda);on('k6',hoka);
+on('k5',()=>{shashin=!shashin;if(!shashin){tiles.clear();taiMsg=''}tx('k5',shashin?'写真を消す':'写真を出す');$('moto').style.display=shashin?'block':'none';kaku()});
+on('kita',()=>{jiyu=null;zenJi();kitaUe=!kitaUe;$('kita').innerHTML=kitaUe?'前を<br>上':'北を<br>上';kaku()});on('hiro',()=>{ppm=Math.min(ppm*1.5,61);kaku()});on('sema',()=>{ppm=Math.max(ppm/1.5,.05);kaku()});on('zen',()=>{if(jiyu){jiyu=null;zentai=false}else zentai=!zentai;zenJi();kaku()});on('tsugi',()=>{const n=tsugiTen();if(n)iku(n.id);else{S.sumi=[];const m=tsugiTen();if(m)iku(m.id)}});
+addEventListener('error',e=>shippai(e.message));addEventListener('unhandledrejection',e=>shippai(e.reason&&e.reason.message||e.reason));
+if(window.ResizeObserver)new ResizeObserver(ookisa).observe($('chizu'));addEventListener('resize',ookisa);
+setInterval(()=>{if(!document.hidden&&(P||tobi))kaku()},1000);
+ookisa();hajime();
+</script>
+</body>
+</html>

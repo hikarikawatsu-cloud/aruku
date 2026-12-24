@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><!-- 外へ出てよいのは国土地理院の地図だけ -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://cyberjapandata.gsi.go.jp; connect-src 'self' https://cyberjapandata.gsi.go.jp; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'"><meta name="aruku-han" content="v0.7.1-ba7847"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob: https://cyberjapandata.gsi.go.jp; connect-src 'self' https://cyberjapandata.gsi.go.jp; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'none'"><meta name="aruku-han" content="v0.7.2b-48e80a"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>座標へ歩く</title>
 
 <meta name="theme-color" content="#087e8b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="座標へ歩く"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -821,6 +821,30 @@ body[data-kiri=aruku].tatamu:not(.kara):not(.kari):not(.surface-mode) .navigatio
 .km-t #mushi-ji{font-size:15px;font-weight:700}
 #tt-d{width:min(520px,calc(100vw - 24px));border:0;border-radius:12px;padding:14px;color:#141414}#tt-d h2{font-size:18px;margin:0 0 8px}#tt-d textarea{width:100%;font-size:18px;padding:8px;border:2px solid #7b8d95;border-radius:8px}#tt-d button{width:100%;min-height:52px;font-size:17px;margin-top:8px}
 @media(max-height:700px){#tt .tt-ichi{font-size:16px;height:42px;margin-top:2px}.tt-ichi b{font-size:28px}#tt .tt-gosa{font-size:10.5px}.tt-b button{min-height:48px;font-size:15px}.tt-naga b{font-size:18px}#tt .tt-naga{height:39px}#tt.hoka .tt-naga{height:24px}}
+/* ---- 写真を撮る・全部まとめて出す ---- */
+#tr-chizu{position:absolute;left:10px;top:100px;z-index:600;display:flex;flex-direction:column;gap:6px;width:112px}#tr-chizu[hidden],.km #tr-chizu,.surface-mode #tr-chizu,.tr-kumi[hidden],.tr-toru[hidden],.tr-n[hidden]{display:none!important}
+#tr-chizu button{box-shadow:0 2px 10px #17334318;min-height:46px;padding:3px 6px;font-size:13.5px;line-height:1.25;font-weight:700;word-break:auto-phrase}#tr-chizu #ds-open{background:#fff;color:#17394a;border:2px solid #17394a}#tr-chizu .tr-era{font-size:12px;min-height:44px;font-weight:600}
+button.tr-toru{background:#0b6e4f!important;border-color:#0b6e4f!important;color:#fff!important;font-weight:700}button.tr-toru:disabled{background:#a9c5b1!important;border-color:#a9c5b1!important}
+.tr-2{display:flex;gap:8px;margin:8px 0 0}.tr-2[hidden]{display:none!important}.tr-2 button{flex:1 1 0;min-width:0;min-height:52px;padding:3px 6px;font-size:18px;font-weight:700;line-height:1.25;word-break:auto-phrase}.tr-2 .tr-toru{flex:1.7 1 0}.tr-2 .tr-era{font-size:13.5px}.tr-2 .aka{background:#c22b00;color:#fff}
+.tr-haka{padding:0 8px}#ts-oku .tr-ts button{min-height:48px;font-size:17px}#ts-oku .tr-ts .tr-era{font-size:13px;background:#fff;color:#17394a;border:1px solid #90a0a8}.tr-ji{margin:4px 0 0;font-size:15px;font-weight:700;line-height:1.4;color:#0b4f6c;overflow-wrap:anywhere}.tr-ji:empty{display:none}
+.tr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px;margin:8px 0}.tr-g button.tr-e{padding:0!important;min-height:0!important;aspect-ratio:1;overflow:hidden;border:1px solid #90a0a8;border-radius:8px;background:#e7ecee;content-visibility:auto;contain-intrinsic-size:80px}.tr-e img{width:100%;height:100%;object-fit:cover;display:block}
+.tr-kumi .tr-g{display:flex;overflow-x:auto;margin:6px 0 0}.tr-kumi .tr-g button.tr-e{flex:0 0 58px;width:58px;height:58px}
+#tr-l,#ds{width:min(560px,100vw);max-width:none;height:100dvh;max-height:100dvh;margin:0 auto;padding:12px 12px 24px;border:0;color:#141414;background:#fff;overflow:auto}#ds{padding-top:0}#tr-l h2{font-size:19px;line-height:1.35;margin:0;overflow-wrap:anywhere}#tr-l>button,#ds>button{width:100%;min-height:54px;font-size:17px;font-weight:700;margin-top:8px}#ds .hk-ue button{flex:1}
+#ds h3{font-size:17px;margin:16px 0 4px}.ds-s button{display:block;width:100%;min-height:56px;margin:0 0 8px;font-size:17px;font-weight:700}.ds-s .sumi{background:#eef6ee;color:#1a5c2e;border:2px solid #1a7f37}.ds-g{display:flex;align-items:center;gap:10px;min-height:42px;border-bottom:1px solid #cfd6da;font-size:17px;font-weight:600}.ds-g span{flex:1}.ds-g b{font-size:22px}.ds-g small{width:74px;text-align:right;font-size:14px;font-weight:700;color:#a63500}
+#tr-o{width:100vw;max-width:none;height:100dvh;max-height:100dvh;margin:0;padding:8px;border:0;background:#111;color:#fff}#tr-o[open]{display:flex;flex-direction:column}#tr-o p{margin:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}#tr-o .tr-ji{color:#ffd400}.tr-oi{flex:1;min-height:0;overflow:auto;touch-action:pan-x pan-y pinch-zoom;display:flex}.tr-oi img{max-width:100%;max-height:100%;margin:auto;object-fit:contain}
+.km-yoko .tr-toru{flex:1.35 1 0;line-height:1.2}.km-yoko .tr-n{flex:1.05 1 0;line-height:1.2}.tr-tt{margin:0;padding:4px 10px 0;gap:6px}.tr-tt:not(:has(button:not([hidden]))){display:none}.tr-tt button{min-height:46px;font-size:15px}
+@media(max-height:700px){#tr-chizu{top:92px;gap:5px}.tr-tt{padding-top:2px}.tr-tt button{min-height:44px}.km-2 .km-yoko:first-child{flex:1.35 1 0}.km-2:has(.km-yoko:last-child [hidden]) .km-yoko:first-child{flex:2 1 0}.km-2 .km-yoko:first-child button{flex:1 1 0;font-size:11px;letter-spacing:-.02em}}
+#koushin{display:flex;align-items:center;gap:8px;background:#fff1c9;color:#141414;border-bottom:3px solid #b34700;padding:6px 8px;position:relative;z-index:900}#koushin[hidden],.km #koushin{display:none}#koushin b{flex:1;font-size:18px;line-height:1.3;overflow-wrap:anywhere}#koushin button{min-height:50px;font-size:18px;font-weight:700;padding:4px 16px;background:#b34700;color:#fff}#koushin button[hidden]{display:none}#koushin button.quiet{background:#fff;color:#141414;min-width:48px;padding:4px 8px}#ks-miru{width:100%;min-height:50px;font-size:16px;font-weight:700}
+/* ---- 4 つの組・範囲の切り替え・1 押しで案内 ---- */
+#k9{position:sticky;z-index:2;background:#fff;padding:4px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}#k9[hidden],#k9 [hidden],#k9-hoka[hidden]{display:none}#k9 button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px;min-height:58px;padding:4px 8px 4px 9px;text-align:left;background:#fff;color:#141414;border:2px solid #90a0a8;border-left:10px solid var(--k9);border-radius:10px;line-height:1.25}#k9 span{font-size:16px;font-weight:700;overflow-wrap:anywhere;word-break:auto-phrase}#k9 b{font-size:22px}#k9 small{grid-column:1/3;font-size:13px;font-weight:600;color:#4d5c64}#k9 button[aria-pressed=true]{border-color:var(--k9);background:#fff7d6;box-shadow:inset 0 0 0 2px var(--k9)}
+#k9-hoka{margin:4px 0}#k9-hoka summary{min-height:40px;display:flex;align-items:center;font-size:14px}#k9-hoka select{width:100%}.list-item.k9-g{border-left:8px solid var(--k9)!important}.list-item.k9-g small{font-weight:700;color:#4d5c64}.list-item.k9-sumi{background:#eef6ee}.list-item.k9-sumi small{color:#1a5c2e}
+#k9-kiri{position:absolute;left:52px;right:128px;top:6px;z-index:600}#k9-kiri[hidden],#k9-ten[hidden],.km #k9-kiri,.surface-mode #k9-kiri,.zudake #k9-kiri{display:none!important}#k9-kiri>div{display:flex;border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #17334330;border:2px solid #17394a}#k9-kiri>div button{flex:1 1 0;min-width:0;min-height:48px;padding:2px;border-radius:0;background:#fff;color:#17394a;font-size:14px;line-height:1.2;font-weight:700;word-break:auto-phrase;border-bottom:7px solid var(--k9)}#k9-kiri button[aria-pressed=true]{background:#17394a;color:#fff}#k9-ten{font-weight:700;border:2px solid #17394a}
+#k9-iku{position:fixed;left:8px;right:8px;z-index:1100;margin:0;display:flex;align-items:center;gap:10px;background:#17394a;color:#fff;border-radius:12px;padding:8px 8px 8px 14px;box-shadow:0 4px 18px #0006}#k9-iku[hidden],.km #k9-iku{display:none}#k9-iku b{flex:1;font-size:24px;line-height:1.2;overflow-wrap:anywhere}#k9-iku button{min-height:50px;max-width:46%;background:#fff;color:#17394a;font-size:15px;font-weight:700;padding:4px 12px}
+@media(max-width:370px){#k9-kiri{left:46px;right:122px}#k9-kiri>div button{font-size:12px}}
+#k9-mise{position:relative}#k9-mise[hidden]{display:none}#k9-mise>button{width:100%}#k9-naka{position:absolute;right:calc(100% + 6px);top:-4px;display:flex;flex-direction:column;gap:6px;width:124px;background:#fff;border:2px solid #17394a;border-radius:10px;padding:6px;box-shadow:0 4px 18px #0005;z-index:3}#k9-naka[hidden],#k9-naka [hidden]{display:none!important}#k9-naka button{min-height:46px;width:100%;font-size:13px}.zudake #k9-mise{display:block!important}.zudake #k9-naka{display:flex!important;position:static;border:0;padding:0;box-shadow:none;background:none}
+.k9-toru #tr-chizu .tr-era{display:none}#k9-era{position:fixed;left:8px;z-index:1100}#k9-era[hidden]{display:none}#k9-era button,.k9-ds{min-height:50px;background:#fff;color:#17394a;border:2px solid #17394a;font-weight:700;padding:4px 14px;box-shadow:0 4px 18px #0006}.k9-ds{width:100%;box-shadow:none;margin:6px 0}
+/* ［図で場所を決める］の間は、地図の写真の釦・切り替え・案内の札を出さない（撮ると「地図」に付いてしまうため。見る所の窓へ戻ると、その見る所に付く釦が在る） */
+.zude #tr-chizu,.zude #k9-kiri,.zude #k9-iku,.zude #k9-era{display:none!important}
 </style></head><body>
 <header><div class="brand"><span class="brand-icon">⌖</span><div><strong>座標へ歩く</strong><small>現場位置の確認</small></div></div><span class="badge" id="han"></span><button id="menu" aria-expanded="true" aria-controls="sidebar">設定・資料</button><div id="yonda" hidden role="status"></div><button id="matome-bar">ファイルを選んで開く</button></header><div id="app-install-bar"><button class="quiet manual-open">使い方</button><button id="app-open">スマホに入れる</button></div>
 <div id="soto" hidden role="alert"><button id="soto-osu">Chrome で開く</button><small id="soto-te">開かない時は、右上の ⋮ →「Chrome で開く」</small></div><div id="mogi" role="status">試しの位置です。本当の現在地ではありません<small>「◎ 現在地」を押すと、本当の位置に戻ります。</small></div><main><aside id="sidebar"><section><h2>読む・現在地・確かめる</h2><div class="tate"><button id="matome-oku" class="quiet">ファイルを選んで開く</button><button id="stop-gps" class="quiet">GPS停止</button><button id="kj-open" class="quiet">基準点で確かめる</button></div><details><summary>試しに使う（本当の位置・図ではない物）</summary><div class="tate"><button id="sim" class="quiet">模擬現在地を置く</button><button id="demo" class="quiet">練習の現場</button></div></details><p class="hint">「基準点で確かめる」は、基準点の上に立って、画面の位置と点の座標の差を見ます。「練習の現場」は作り物の図と点です（今の点・図・印は残ります）。</p><label class="layer-row"><input id="oto" type="checkbox">点に近づいた時に、音も鳴らす（ふだんは画面の色と振動だけ）</label></section><section><h2>説明書</h2><button class="manual-open quiet">使い方（総合説明書）</button></section>
@@ -1258,7 +1282,7 @@ const Ita=L.Renderer.extend({options:{padding:.25},initialize(f,o){L.Renderer.pr
  kaku(){if(this._map)this._update();}});
 map.createPane('zuPane').style.zIndex=390;map.createPane('fudaPane').style.zIndex=640;for(const n of['zuPane','fudaPane'])map.getPane(n).style.pointerEvents='none';
 function*zuKakuN(g,v){if(!zuC)return;const S_=new Map(),a=(v.x1+v.ox)/v.s,b=(v.y1+v.oy)/v.s,c=(v.x2+v.ox)/v.s,d=(v.y2+v.oy)/v.s;
- for(const p of zuC.li){if(state.hidden.has(p.layer)||p.b[2]<a||p.b[0]>c||p.b[3]<b||p.b[1]>d)continue;let q=S_.get(p.layer);if(!q)S_.set(p.layer,q=[]);q.push(p);}
+ for(const p of zuC.li){if(state.hidden.has(p.layer)||window.aruku5?.kumi?.maru?.(p)||p.b[2]<a||p.b[0]>c||p.b[3]<b||p.b[1]>d)continue;let q=S_.get(p.layer);if(!q)S_.set(p.layer,q=[]);q.push(p);}
  const photo=$('basemap').value==='photo'&&!state.usu,f=v.mpp>.5?.62:v.mpp>.2?.8:1;g.lineCap=g.lineJoin='round';
  const L_=[...S_].map(([n,q])=>({n,I:zuC.iro.get(n),q})).sort((x,y)=>x.I.o-y.I.o),mi=function*(q,w,c){g.lineWidth=w;g.strokeStyle=c;g.beginPath();let n=0;for(const p of q){const W=p.w;let px=W[0]*v.s-v.ox,py=W[1]*v.s-v.oy;if(W.length<4){g.moveTo(px+2,py);g.arc(px,py,2,0,7);continue;}g.moveTo(px,py);for(let i=2;i<W.length;i+=2){const x=W[i]*v.s-v.ox,y=W[i+1]*v.s-v.oy;if(i<W.length-2&&Math.abs(x-px)<.7&&Math.abs(y-py)<.7)continue;g.lineTo(x,y);px=x;py=y;}if(++n%120===0){g.stroke();yield;g.beginPath();}}g.stroke();yield;};
  for(const{n,q}of L_)if(rui(n)==='ichi'){g.fillStyle='rgba(255,79,163,.2)';g.beginPath();for(const p of q){const W=p.w;for(let i=0;i<W.length;i+=2)g[i?'lineTo':'moveTo'](W[i]*v.s-v.ox,W[i+1]*v.s-v.oy);g.closePath();}g.fill();}
@@ -1282,7 +1306,7 @@ const fudaIta=new Ita((g,v)=>{const wa=fudaIta.wa=[];if(!$('point-labels').check
  const ma=P_.length<=400?P_.map(q=>[q[1]-6,q[2]-6,q[1]+6,q[2]+6]):[],ka=(r,o)=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1];g.font='600 12px "Yu Gothic","Meiryo",system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left';let n=0;
  P_.forEach(([p,x,y],i)=>{if(n>300||t&&t.kagi===p.kagi)return;const s=(state.oeta[p.kagi]?'✓ ':'')+p.name,w=g.measureText(s).width+10;for(const[a,b]of[[-w/2,-27],[10,-9],[-w-10,-9],[-w/2,10]]){const r=[x+a,y+b,x+a+w,y+b+18];if(jb.some(o=>ka(r,o))||ma.some((o,j)=>j!==i&&ka(r,o)))continue;jb.push(r);wa.push([p,...r]);g.fillStyle=state.oeta[p.kagi]?'#e2f3e4':'#fff';g.strokeStyle='#b7d1d8';g.lineWidth=1;g.beginPath();g.roundRect(r[0],r[1],w,18,4);g.fill();g.stroke();g.fillStyle='#123846';g.fillText(s,r[0]+5,r[1]+9.5);n++;break;}});
  /* 寄った時は、点の一覧に無い測点・範囲の点の名（図の中の字）も、重ならない所に出す */
- if(zuC&&v.mpp<.16){const N=new Set(state.points.map(p=>p.name.replace(/^[①-⑳]/,'')));g.font='600 11px "Yu Gothic","Meiryo",system-ui,sans-serif';for(const t of zuC.ji){if(n>300)break;if(!/^字.*点$/.test(t.layer)||/範囲/.test(t.layer)&&haniG().length&&!haniDeru(haniG()[0])||N.has(t.s)||!state.hidden.has(t.layer))continue;const x=t.x*v.s-v.ox,y=t.y*v.s-v.oy;if(x<v.x1||x>v.x2||y<v.y1||y>v.y2)continue;const w=g.measureText(t.s).width,r=[x,y-13,x+w+4,y+3];if(jb.some(o=>ka(r,o)))continue;jb.push(r);g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(t.s,x+2,y-5);g.fillStyle='#5a3a00';g.fillText(t.s,x+2,y-5);n++;}}fudaIta.n=n;},{pane:'fudaPane'});
+ if(zuC&&v.mpp<.16){const N=new Set(state.points.map(p=>p.name.replace(/^[①-⑳]/,'')));g.font='600 11px "Yu Gothic","Meiryo",system-ui,sans-serif';for(const t of zuC.ji){if(n>300)break;if(!/^字.*点$/.test(t.layer)||window.aruku5?.kumi?.dake()||/範囲/.test(t.layer)&&haniG().length&&!haniDeru(haniG()[0])||N.has(t.s)||!state.hidden.has(t.layer))continue;const x=t.x*v.s-v.ox,y=t.y*v.s-v.oy;if(x<v.x1||x>v.x2||y<v.y1||y>v.y2)continue;const w=g.measureText(t.s).width,r=[x,y-13,x+w+4,y+3];if(jb.some(o=>ka(r,o)))continue;jb.push(r);g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(t.s,x+2,y-5);g.fillStyle='#5a3a00';g.fillText(t.s,x+2,y-5);n++;}}fudaIta.n=n;},{pane:'fudaPane'});
 zuIta.addTo(map);fudaIta.addTo(map);
 /* ===== 押した所：点 → 図の角 → 図の線 → 押した所 ===== */
 function tenChikai(p,r){let b=null,d=r;for(const q of state.points){const e=Math.hypot(q.x-p.x,q.y-p.y);if(e<d){d=e;b=q;}}return b;}
@@ -1338,7 +1362,7 @@ function oitsuku(){const c=state.current,t=state.target;if(!state.ou||!c||!t||ka
 const haniG=()=>{if(!zuC)return[];if(!zuC.hani){const M=new Map();for(const n of zuC.so){if(/^字/.test(n)||!/範囲/.test(n))continue;const r=rui(n),na=r==='zen'?'全体':r==='ichi'?'第一':n.replace(/[_\s]|の?範囲/g,'')||'工事';if(!M.has(na))M.set(na,{na,r,so:[]});M.get(na).so.push(n);}const j=q=>['zen','ichi'].indexOf(q.r)+1||9;zuC.hani=[...M.values()].sort((a,b)=>j(a)-j(b));}return zuC.hani;};
 const haniDeru=q=>q.so.some(n=>!state.hidden.has(n));
 /* 消した範囲の点（組の名で見分ける）は、丸も名も出さず、付かない。座標一覧と測る順からは選べる */
-const tenMieru=p=>{const g=p.g||'';if(!/範囲/.test(g))return true;const r=rui(g),q=haniG().find(q=>q.r==='zen'||q.r==='ichi'?q.r===r:g.includes(q.na));return!q||haniDeru(q);};
+let tenMieru=p=>{const g=p.g||'';if(!/範囲/.test(g))return true;const r=rui(g),q=haniG().find(q=>q.r==='zen'||q.r==='ichi'?q.r===r:g.includes(q.na));return!q||haniDeru(q);};
 /* 0＝全部、1〜n＝その 1 つだけ、n+1＝なし、-1＝入り混じり */
 const haniIma=()=>{const G=haniG(),d=G.map(haniDeru),n=d.filter(Boolean).length;return n===G.length?0:n===0?(G.length>1?G.length+1:1):n===1?d.indexOf(true)+1:-1;};
 function haniKaku(){const G=haniG(),i=haniIma();$('hani').hidden=!G.length;if(G.length)$('hani').textContent='範囲：'+(i<0?'一部':i===0?'全部':G.length>1&&G[i-1]?G[i-1].na.slice(0,6):'なし');}
@@ -1361,7 +1385,7 @@ function demoHairu(){if(state.demo)return;hozonIma();demoMae={s:Object.fromEntri
 function demoKara(){if(!state.demo)return;stopGPS(false);state.target=null;if(demoMae){Object.assign(state,demoMae.s);for(const[k,v]of demoMae.v)$(k).value=v;}state.demo=false;demoMae=null;}
 /* まとめを読むと、系は自動で決まる。地図は現場へ寄る（今いる所へは飛ばない） */
 async function matomeYomu(o,na,toki,link,zu){if(!Array.isArray(o.kumi)||!o.kumi.every(g=>g&&tenYoi(g.ten))||o.jun&&!(Array.isArray(o.jun.gun)&&o.jun.gun.every(g=>g&&tenYoi(g.ten))))throw Error('まとめの形が違うか、途中で切れています。前の点と図は消していません。');if(o.kei!=null&&!(Number.isInteger(Number(o.kei))&&o.kei>=1&&o.kei<=19))throw Error('座標の系の番号（1〜19）が読めないので、開けません。違う所に出るのを防ぐためです。前の点と図は消していません。');
- const z=o.dxf?zu||await dxfYomu(String(o.dxf.t)):null;na=typeof o.na==='string'&&o.na?o.na:na;if(state.simMode)$('sim').click();if(state.current?.source==='模擬')stopGPS(false);await utsuru(o.kumi.flatMap(g=>g.ten.map(q=>kagi(q[0],q[1],q[2]))),na);state.link=link||'';state.kei=String(Number(o.kei??2));state.keiNashi=o.kei==null;$('zone').value=state.kei;if(o.dxf){$('unit').value=o.dxf.unit==='mm'?'mm':'m';$('axis').value=o.dxf.axis==='ne'?'ne':'en';}state.alignment=null;if(z)await zuJunbi(z.g);
+ const z=o.dxf?zu||await dxfYomu(String(o.dxf.t)):null;na=typeof o.na==='string'&&o.na?o.na:na;if(state.simMode)$('sim').click();if(state.current?.source==='模擬')stopGPS(false);await utsuru(o.kumi.filter(g=>!/第一.*範囲/.test(String(g.na))).flatMap(g=>g.ten.map(q=>kagi(q[0],q[1],q[2]))),na);state.link=link||'';state.kei=String(Number(o.kei??2));state.keiNashi=o.kei==null;$('zone').value=state.kei;if(o.dxf){$('unit').value=o.dxf.unit==='mm'?'mm':'m';$('axis').value=o.dxf.axis==='ne'?'ne':'en';}state.alignment=null;if(z)await zuJunbi(z.g);
  state.yonda=[{na,toki:o.ban?String(o.ban):toki,tameshi:Boolean(o.tameshi)}];state.alignment=null;$('alignment-info').textContent='位置合わせなし';state.points=o.kumi.flatMap((g,i)=>g.ten.map(q=>tenNaosu(q,String(g.na),i)));if(o.jun)junIreru(o.jun.gun);
  if(z){state.geometry=z.g;state.rawDxfName=String(o.dxf.na||'');state.hidden=new Set([...(Array.isArray(o.dxf.kesu)?o.dxf.kesu:z.off),...(Array.isArray(o.dxf.kesuMo)?o.dxf.kesuMo:[])]);}
  if(state.target&&!state.points.some(p=>p.kagi===state.target.kagi))state.target=null;jiInfo();await hitoma();wakeru=true;try{redraw();}finally{wakeru=false;}await hitoma();fudaKaku();await hitoma();fitGenba();await hitoma();haitta();
@@ -1461,7 +1485,7 @@ setInterval(()=>{if(!document.hidden&&state.watch!=null&&Date.now()-Math.max(mih
 const KEY4='aruku_v4';let hzT=0,modoshi=true;
 function db(na,mise,f,rw){return new Promise((ok,ng)=>{let q;try{q=indexedDB.open(na,1);}catch(e){ng(e);return;}q.onupgradeneeded=()=>q.result.createObjectStore(mise);q.onerror=()=>ng(q.error);q.onsuccess=()=>{const d=q.result;let t,r;try{t=d.transaction(mise,rw?'readwrite':'readonly');r=f(t.objectStore(mise));}catch(e){d.close();ng(e);return;}t.oncomplete=()=>{d.close();ok(r&&r.result);};t.onerror=t.onabort=()=>{d.close();ng(t.error);};};});}
 const db4=(f,rw)=>db(KEY4,'z',f,rw),kesuW=p=>{const{w0,...q}=p;return q;};
-function hozonIma(){if(state.demo||modoshi)return Promise.resolve(false);clearTimeout(hzT);if(!state.gid&&(state.points.length||state.geometry))state.gid=genbaId(state.points.map(p=>p.kagi),genbaNa());const c=map.getCenter(),gid=state.gid,t=JSON.stringify({ban:4,gid,link:state.link,tatamu:document.body.classList.contains('tatamu'),usu:state.usu||0,shitaMae:state.shitaMae,yonda:state.yonda,kei:state.kei,zone:$('zone').value,datum:$('datum').value,unit:$('unit').value,axis:$('axis').value,points:state.points.map(kesuW),jun:state.jun,junI:state.junI,oeta:state.oeta,toba:state.toba,hidden:[...state.hidden],alignment:state.alignment,name:state.rawDxfName,zuAri:Boolean(state.geometry),target:state.target?kesuW(state.target):null,view:[c.lat,c.lng,map.getZoom()],base:$('basemap').value,labels:$('point-labels').checked});let n=0;try{localStorage.setItem(KEY4,t);n++;}catch{try{localStorage.removeItem(KEY4);}catch{}}
+function hozonIma(){if(state.demo||modoshi)return Promise.resolve(false);clearTimeout(hzT);if(!state.gid&&(state.points.length||state.geometry))state.gid=genbaId(state.points.filter(p=>!/第一.*範囲/.test(p.g||'')).map(p=>p.kagi),genbaNa());const c=map.getCenter(),gid=state.gid,t=JSON.stringify({ban:4,gid,link:state.link,tatamu:document.body.classList.contains('tatamu'),usu:state.usu||0,shitaMae:state.shitaMae,yonda:state.yonda,kei:state.kei,zone:$('zone').value,datum:$('datum').value,unit:$('unit').value,axis:$('axis').value,points:state.points.map(kesuW),jun:state.jun,junI:state.junI,oeta:state.oeta,toba:state.toba,hidden:[...state.hidden],alignment:state.alignment,name:state.rawDxfName,zuAri:Boolean(state.geometry),target:state.target?kesuW(state.target):null,view:[c.lat,c.lng,map.getZoom()],base:$('basemap').value,labels:$('point-labels').checked});let n=0;try{localStorage.setItem(KEY4,t);n++;}catch{try{localStorage.removeItem(KEY4);}catch{}}
  return db4(s=>{if(gid)s.put(t,'g:'+gid);return s.put(t,'S');},true).then(()=>true).catch(()=>{if(!n)notice('この端末に残せません。閉じると、点と測った印が消えます。',true);return n>0;});}
 function hozon(){if(state.demo||modoshi)return;clearTimeout(hzT);hzT=setTimeout(hozonIma,300);}
 function geoNokosu(){if(state.demo||modoshi)return Promise.resolve(false);const g=state.geometry,k='geo:'+state.gid;if(!state.gid)return Promise.resolve(true);if(g&&zuWg===g)return zuW({op:'nokosu',k}).then(r=>!r.err||db4(s=>s.put(g,k),true).then(()=>true).catch(()=>false));return db4(s=>g?s.put(g,k):s.delete(k),true).then(()=>true).catch(()=>{notice('図をこの端末に残せません。次に開いた時は、もう一度読んでください。',true);return false;});}
@@ -2614,7 +2638,7 @@ const ikB=A5.tsE.querySelector('.ts-iku'),ikKaku=()=>{const p=A5.tsE.hidden?null
 new MutationObserver(ikKaku).observe(A5.tsE.querySelector('.ts-xy'),{childList:true,characterData:true,subtree:true});new MutationObserver(ikKaku).observe(A5.tsE,{attributes:true,attributeFilter:['hidden']});A5.tsugi.push(ikKaku);
 /* ---- 今の現場を部品へ渡す ---- */
 const yoiGenba=()=>(!state.demo||state.ren5)&&(state.points.length||state.geometry||A5.v().shirushi.length)&&Number($('zone').value)>=1;
-function genba(){naK=new Map();kNa=new Map();const S=new Map(),ten=[];for(const p of state.points){let n=p.name,k=n.normalize('NFKC').replace(/\s+/g,'').toLowerCase();for(let i=2;S.has(k);i++){n=p.name+'('+i+')';k=n.normalize('NFKC').replace(/\s+/g,'').toLowerCase();}S.set(k,1);naK.set(n,p);kNa.set(p.kagi,n);ten.push({na:n,X:p.x,Y:p.y,H:num(p.z)?p.z:null,shu:p.g||'基準点'});}return{na:state.ren5?'練習_作り物':genbaNa().replace(/\.json$/i,''),kei:Number($('zone').value),ten};}
+function genba(){naK=new Map();kNa=new Map();const S=new Map(),ten=[];for(const p of state.points){if(/第一.*範囲/.test(p.g||''))continue;let n=p.name,k=n.normalize('NFKC').replace(/\s+/g,'').toLowerCase();for(let i=2;S.has(k);i++){n=p.name+'('+i+')';k=n.normalize('NFKC').replace(/\s+/g,'').toLowerCase();}S.set(k,1);naK.set(n,p);kNa.set(p.kagi,n);ten.push({na:n,X:p.x,Y:p.y,H:num(p.z)?p.z:null,shu:p.g||'基準点'});}return{na:state.ren5?'練習_作り物':genbaNa().replace(/\.json$/i,''),kei:Number($('zone').value),ten};}
 const kagiIma=()=>yoiGenba()?(state.ren5?'練習':genbaNa())+'|'+$('zone').value+'|'+state.points.map(p=>p.kagi+(p.z??'')).join('/'):'';
 const toXY=(la,lo)=>{const p=C.toXY({lat:la,lng:lo},zone());return[p.x,p.y];};
 function junbi(){return junbiP=(junbiP||Promise.resolve()).catch(()=>{}).then(async()=>{const k=kagiIma();if(k===kagiH||!k||H&&H.hakatteiru())return;const g=genba(),s=state.ren5?'ren':'hon',Q=HAKO[s];if(s!==ima5||!H){ima5=s;H=Q.H||null;G=Q.G||null;hk=Q.e||(Q.e=el('div',{className:'hk-waku'}));hkO.replaceChildren(hk);}if(H)await H.genbaKaeru(g);else{H=Q.H=await Hakaru.tsukuru({genba:g,tana:s==='ren'?'aruku_hakaru_renshu':'aruku_hakaru',Awase,toXY,csvTasu:(R,L_)=>A5.csvTasu?.(R,L_),onKaetta(){if(G)G.kaku();kaku();},onSusumi(s){atoId=null;atoJi='';if(!ueE.hidden)ueKaku();if(!miE.hidden)michiKaku();if(G)G.susumi(s);},onOwatta(r){if(G)G.owatta(r);owatta(r);}});G=Q.G=Hakaru.gamen(hk,H,{erabu:mato,hoka:()=>A5.kaku?.kiAri()?1:0});const f=H.dashita;H.dashita=async ids=>{await f(ids);await A5.csvDashita?.();};}kagiH=k;oboe='';kaku();setTimeout(atatame,1500);});}
@@ -2648,7 +2672,7 @@ let jushin=false;try{jushin=localStorage.getItem('aruku_v7_jushin')==='1';}catch
 const juB=el('input',{type:'checkbox',id:'jushin',checked:jushin}),niB=el('button',{id:'hk-nini',className:'quiet',textContent:'基準点 2 つで合わせる'});$('hk-se-ji').before(el('label',{className:'layer-row'},juB,'位置を合わせる道も出す（受信機・基準点・立って合わせる）'),niB);
 const jushinKaku=()=>{const y=Boolean(yoi()),k=y&&H.kijun(),m=jushin||michi||Boolean(k&&(k.tsukaeru||k.awase&&k.awase.iru));B.toggle('jushin',m);niB.hidden=!(jushin&&y&&kijunL().length>1&&!aw());};juB.onchange=()=>{jushin=juB.checked;try{localStorage.setItem('aruku_v7_jushin',jushin?'1':'0');}catch{}kaku();};niB.onclick=safely(async()=>{awasezu='';michi=true;await hiraku(null);kaku();});
 function kaku(){const y=yoi();ueKaku();michiKaku();jushinKaku();mapB.hidden=!y;fuB.hidden=!y||!state.target;gyo.hidden=!y||B.contains('surface-mode');tsB.hidden=!y;kjH.hidden=!y;if(!y){iroL.clearLayers();oboe='';seJ.textContent='';return;}
- const c=H.kazu(),k=H.kijun(),t=state.target,s=c.TSUKAERU+c.FAIRU+c.MEYASU;koB.disabled=!t||H.hakatteiru();const j=t&&t.kagi&&kNa.has(t.kagi)?H.joutai(kNa.get(t.kagi)):t?'NAI':'';koB.textContent=!t?'この点を測る':j==='NAI'?'ここを測る（図に無い点）':j==='MADA'?'この点を測る':'もう 1 回測る';fuB.disabled=koB.disabled;kaeJi(fuB,koB.textContent);kazuB.textContent='測った '+s+'／'+c.zenbu+(c.dashiteNai?'・未書出 '+c.dashiteNai:'');mapB.textContent='測る '+s+'／'+c.zenbu;
+ const c=H.kazu(),k=H.kijun(),t=state.target,s=c.TSUKAERU+c.FAIRU+c.MEYASU;koB.disabled=!t||H.hakatteiru();const j=t&&t.kagi&&kNa.has(t.kagi)?H.joutai(kNa.get(t.kagi)):t?'NAI':'';koB.textContent=!t?'この点を測る':j==='NAI'?'ここを測る（'+(window.aruku5?.kumi?.naka?.(t)?t.name:'図に無い点')+'）':j==='MADA'?'この点を測る':'もう 1 回測る';fuB.disabled=koB.disabled;kaeJi(fuB,koB.textContent);kazuB.textContent='測った '+s+'／'+c.zenbu+(c.dashiteNai?'・未書出 '+c.dashiteNai:'');mapB.textContent='測る '+s+'／'+c.zenbu;
  saso.hidden=Boolean(k.awase&&k.awase.iru)||awasezu===kagiH||kijunL().length<2||!(michi||k.tsukaeru);kaeJi(saso,k.yoi?'基準点 2／2 済み：この差で合わせる ▶':'基準点 2 つで合わせる途中　'+Math.min(k.tsukaeru,2)+'／2 ▶');seJ.textContent='測った '+s+uchi(c)+'・まだ '+c.MADA+'（全部で '+c.zenbu+' 点）'+(c.jiyuu?'・図に無い点 '+c.jiyuu:'')+'。書き出していない値 '+c.dashiteNai;seK.hidden=!c.kiroku;
  const o=[...naK].map(([n,p])=>[p,H.joutai(n)]).filter(q=>q[1]!=='MADA'),J=[...new Set(H.zenbu().filter(r=>r.shu==='jiyuu'||!naK.has(r.na)).map(r=>r.na))],ka=o.map(q=>q[0].kagi+q[1]).join()+'|'+J.map(n=>n+H.joutai(n)+(H.tsukau(n)||{}).id).join();if(ka!==oboe){oboe=ka;iroL.clearLayers();for(const [p,s2] of o)L.circleMarker(ll(p),{radius:11,weight:5,color:Hakaru.IRO[s2],fill:false,interactive:false}).addTo(iroL);for(const n of J){const r=H.tsukau(n);if(!r||!num(r.X))continue;const a=H.atai(r);L.circleMarker(ll({x:a.X,y:a.Y}),{radius:7,weight:3,color:'#fff',fillColor:Hakaru.IRO[H.joutai(n)],fillOpacity:1,interactive:false}).addTo(iroL).bindTooltip(labelText(n),{permanent:true,direction:'right',offset:[8,0],className:'hakatta-fuda'});}}
  if(D.open)tsugiKaku();}
@@ -2740,7 +2764,7 @@ const tenKesu=async k=>{const o=await db6(s=>s.get(k)).catch(()=>null);if(!o)ret
 /* ---- 地図の印：黒い縁の黄色いひし形と、黒い札に黄色い番号（見た点は白） ---- */
 map.createPane('kakuPane').style.zIndex=641;map.getPane('kakuPane').style.pointerEvents='none';
 const w06=()=>{if($('zone').value)for(const q of K.ten)q.w0=map.options.crs.latLngToPoint(L.latLng(ll(q)),0);};
-const kkIta=new Ita((g,v)=>{const wa=kkIta.wa=[];kkIta.n=0;if(!mieru6()||!K.deru)return;const P_=[],R=8;for(const q of K.ten){if(!q.w0)continue;const x=q.w0.x*v.s-v.ox,y=q.w0.y*v.s-v.oy;if(x>v.x1-20&&x<v.x2+20&&y>v.y1-20&&y<v.y2+20)P_.push([q,x,y]);}
+const kkIta=new Ita((g,v)=>{const wa=kkIta.wa=[];kkIta.n=0;if(!mieru6()||!K.deru)return;const P_=[],R=8;for(const q of K.ten){if(!q.w0||window.aruku5?.kumi?.kakusu?.(q))continue;const x=q.w0.x*v.s-v.ox,y=q.w0.y*v.s-v.oy;if(x>v.x1-20&&x<v.x2+20&&y>v.y1-20&&y<v.y2+20)P_.push([q,x,y]);}
  const ka=(r,o)=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1],jb=(fudaIta.wa||[]).map(q=>q.slice(1)),ma=P_.map(q=>[q[1]-R,q[2]-R,q[1]+R,q[2]+R]),t=state.target,ten=[];if(t){const a=map.latLngToLayerPoint(ll(t)),w=Math.min(t.name.length*13+20,240);jb.push([a.x-w/2,a.y-46,a.x+w/2,a.y+17]);}
  for(const p of state.points)if(p.w0&&tenMieru(p)){const x=p.w0.x*v.s-v.ox,y=p.w0.y*v.s-v.oy;if(x>v.x1&&x<v.x2&&y>v.y1&&y<v.y2)ten.push([x-6,y-6,x+6,y+6]);}
  g.font='700 13px "Yu Gothic","Meiryo",system-ui,sans-serif';g.textBaseline='middle';g.textAlign='left';g.lineJoin='round';const F=[];
@@ -2755,7 +2779,7 @@ kkIta.addTo(map);
 {const f=tenKaku;tenKaku=function(){w06();f();};}
 /* ---- 押して選ぶ：近い順に混ぜる。点の印だけでなく、番号の札を押しても当たる ---- */
 {const f=sagasu;sagasu=function(at,R,mu){const r=f(at,R,mu);if(!mieru6()||!K.deru||B.contains('surface-mode'))return r;const lp=map.latLngToLayerPoint(at),mk=Math.min(R*r.mpp,45)/r.mpp,wa=new Map(mu?[]:kkIta.wa.map(q=>[q[0],Math.hypot(Math.max(q[1]-lp.x,0,lp.x-q[3]),Math.max(q[2]-lp.y,0,lp.y-q[4]))])),N=[];
- for(const q of K.ten){let d=Math.hypot(q.x-r.p.x,q.y-r.p.y)/r.mpp;const d0=d;if(d>mk)d=1e9;const w=wa.get(q);if(w<=14)d=Math.min(d,w);if(d<1e9)N.push({k:0,d,d0,p:kkTen(q),na:q.no+' '+q.na,src:'KAKU',kk:q});}
+ for(const q of K.ten){if(window.aruku5?.kumi?.kakusu?.(q))continue;let d=Math.hypot(q.x-r.p.x,q.y-r.p.y)/r.mpp;const d0=d;if(d>mk)d=1e9;const w=wa.get(q);if(w<=14)d=Math.min(d,w);if(d<1e9)N.push({k:0,d,d0,p:kkTen(q),na:q.no+' '+q.na,src:'KAKU',kk:q});}
  if(!N.length)return r;const chika=mu?5:20,ka=q=>q.d<=chika?q.k:q.k?10+q.k:1.5;r.L=r.L.concat(N).sort((a,b)=>ka(a)-ka(b)||a.d-b.d);
  /* ひし形の印の中を押した時は、その見る点を先に（近くの測る点の白い札が重なっていても）。測る点の丸の方が指に近い時は、その点のまま */
  const h=N.filter(q=>q.d0<=10).sort((a,b)=>a.d0-b.d0)[0],t0=Math.min(1e9,...r.L.filter(q=>q.k===0&&!q.kk).map(q=>Math.hypot(q.p.x-r.p.x,q.p.y-r.p.y)/r.mpp));if(h&&h.d0<t0)r.L=[h,...r.L.filter(q=>q!==h)];return r;};}
@@ -3611,5 +3635,283 @@ const naM=m=>m.shu==='zu'?'押した図の線':m.na;
 function osu(p,mpp,mu){if(!machi)return false;const r=chikai(p,mpp,mu);if(!r){notice('線の近くを押してください。押し続けると、虫めがねで合わせられます。');return true;}machi=false;o=tsukau(r.o);hoka=hokaL(p,mpp,mu);if(!hoka.some(m=>onaji(m,o)))hoka.push(o);atarashii=true;ji();return true;}
 A5.moto={osu,ima:()=>({o,machi,atarashii}),hanare:p=>o?TS.karaMono(o,p):null,sagasu:(p,mpp,mu)=>{const r=chikai(p,mpp,mu);return r&&{x:r.x,y:r.y,d:r.d,na:'測る元：'+naM(r.o)};},yameru:()=>{machi=false;hoka=[];ji();},utta:()=>{if(hoka.length){hoka=[];ji();}},tsukatta:()=>{atarashii=false;},hoka:()=>hoka,kaku:ji,
  egaku:(g,v,wS,hiku)=>{if(!o)return;for(const c of[['#fff',13],['#ffd400',10],[{ichi:'#e2007a',zen:'#e01010'}[o.shu]||'#0a57c8',4]])for(const l of o.L_){const P=[];for(let i=0;i<l.P.length;i+=2)P.push(wS(v,l.P[i],l.P[i+1]));if(P.length===1)P.push([P[0][0]+.1,P[0][1]]);hiku(g,P,c[0],P.length===2&&o.L_[0].P.length===2?c[1]*2:c[1]);}}};ji();
+})();
+</script>
+<script>
+'use strict';
+/* ===== v0.7.2 の足し：［写真を撮る］。物を開いたまま 1 回押して撮り、同じ画面へ戻る。写真は、前の記録とは別の新しい箱（aruku_toru）に残す。前の箱は読むだけで、書かない ===== */
+(()=>{
+const A5=window.aruku5,KU=A5.kaku,KM=A5.kimeru,HA=A5.hakaru,TS=A5.tosu,{el}=A5,B=document.body.classList,num=v=>typeof v==='number'&&Number.isFinite(v);
+const OBO='aruku_toru_kaki',NAGA=2560,CHI=320,MB=1048576,SUKUNAI=80*MB;
+const kae=(e,s)=>{if(e.textContent!==s)e.textContent=s;},bt=(t,c,f)=>{const b=el('button',{type:'button',textContent:t,className:c||''});b.onclick=safely(f);return b;};
+$('kesu').nextElementSibling.textContent+='［写真を撮る］で残した写真も残ります（写真を開いて消します）。';
+/* 練習では残さない（本物の写真と混ざらない様に、釦も出さない） */
+const kagi=()=>state.ren5||state.demo||!state.gid?'':'g:'+state.gid;
+/* ---- 箱。1 枚＝札（m|）・小さい絵（c|）・写真（h|）の 3 つを、1 回の書き込みで入れる ---- */
+let dbP=null;const hako=()=>dbP||(dbP=new Promise((ok,ng)=>{const q=indexedDB.open('aruku_toru',1);q.onupgradeneeded=()=>q.result.createObjectStore('z');q.onerror=()=>{dbP=null;ng(q.error);};q.onsuccess=()=>{const d=q.result;d.onversionchange=d.onclose=()=>{dbP=null;try{d.close();}catch{}};ok(d);};}));
+const tx=async(f,rw)=>{const d=await hako();return new Promise((ok,ng)=>{let t,r;try{t=d.transaction('z',rw?'readwrite':'readonly',rw?{durability:'strict'}:{});r=f(t.objectStore('z'));}catch(e){dbP=null;try{d.close();}catch{}return ng(e);}t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>ng(t.error||Error('写真の箱に書けませんでした'));});};
+let P=[],k0='',yomiP=Promise.resolve(),D8={},yoi=true;const ato=[];
+function yomu(){const k=kagi();if(k===k0)return yomiP;k0=k;P=[];D8={};yoi=!k;kaku();if(!k)return yomiP=Promise.resolve();return yomiP=(async()=>{const[L,d]=await Promise.all([tx(s=>s.getAll(IDBKeyRange.bound('m|'+k+'|','m|'+k+'|\uffff'))),tx(s=>s.get('d|'+k))]);if(k!==k0)return;const S=new Set(P.map(p=>p.id));P=[...L.filter(p=>!S.has(p.id)),...P].sort((a,b)=>a.toki-b.toki);D8=d||{};yoi=true;kaku();akiMiru();})().catch(e=>{if(k===k0)k0='';error(e);});}
+const e_=(i,s)=>s+'|'+k0+'|'+i,ehon=(p,s)=>tx(z=>z.get(e_(p.id,s)));
+/* ---- 空き ---- */
+let aki=null,shirase=0;async function akiMiru(){try{const q=await navigator.storage.estimate();aki=q.quota-q.usage;}catch{aki=null;}}
+/* ---- 絵を小さくする：裏の手（Worker）で。元の大きい絵は画面の部品に持たず、読む時に縮める。向きは絵の印のとおりに直る ---- */
+const TE=`const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}
+const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+const chi=async(b,w,h,q)=>{const m=await createImageBitmap(b,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});let c,g;if(typeof OffscreenCanvas==='function')c=new OffscreenCanvas(w,h);else{c=document.createElement('canvas');c.width=w;c.height=h;}g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';g.drawImage(m,0,0,w,h);m.close();const o=c.convertToBlob?await c.convertToBlob({type:'image/jpeg',quality:q}):await new Promise(r=>c.toBlob(r,'image/jpeg',q));c.width=c.height=0;if(!o||!o.size)throw Error('絵にできませんでした');return o;};
+const yaru=async d=>{const k=(m)=>Math.min(1,m/Math.max(d.w,d.h)),z=(v,s)=>Math.max(1,Math.round(v*s)),a=k(d.NAGA),w=z(d.w,a),h=z(d.h,a),H=await chi(d.f,w,h,.85),b=k(d.CHI),C=await chi(H,z(d.w,b),z(d.h,b),.7);return{w,h,H,C,crc:crc(new Uint8Array(await H.arrayBuffer()))};};`;
+let W=null,wn=0;const machi=new Map();
+function te(){if(W||typeof Worker!=='function'||typeof OffscreenCanvas!=='function')return W;try{W=new Worker(URL.createObjectURL(new Blob([TE+'onmessage=async e=>{try{postMessage({n:e.data.n,o:await yaru(e.data)});}catch(x){postMessage({n:e.data.n,e:String(x&&x.message||x)});}};'],{type:'text/javascript'})));W.onmessage=e=>{const m=machi.get(e.data.n);machi.delete(e.data.n);if(m)e.data.e?m[1](Error(e.data.e)):m[0](e.data.o);};W.onerror=()=>{W=null;for(const m of machi.values())m[1](Error('裏の手が止まりました'));machi.clear();};}catch{W=null;}return W;}
+const omote=()=>omote.f||(omote.f=Function(TE+'return yaru')());
+const chijimeru=async(f,w,h)=>{const d={f,w,h,NAGA,CHI},t=te();if(!t)return omote()(d);return new Promise((ok,ng)=>{const n=++wn;machi.set(n,[ok,ng]);t.postMessage({...d,n});});};
+/* 大きさだけを頭から読む（全部は開かない） */
+const okisa=f=>new Promise((ok,ng)=>{const i=new Image(),u=URL.createObjectURL(f),o=e=>{URL.revokeObjectURL(u);e?ng(e):ok([i.naturalWidth,i.naturalHeight]);};i.onload=()=>o(i.naturalWidth?null:Error('大きさの無い絵です'));i.onerror=()=>o(Error('写真として読めないファイルです'));i.src=u;});
+/* ---- どこで撮るか。押した時の物を覚える ---- */
+let ttM=null;KM?.waku.modeAto.push((m,mae)=>{if(m==='t'&&mae!=='t'){const q=mae==='q'?KM.sagasu(KM.ima()):null;ttM=q?{shu:'撤去の物',mid:q.id,no:q.id,na:q.na}:null;}else if(m!=='t')ttM=null;setTimeout(kaku,0);});
+const BA={chizu:()=>({shu:'地図',mid:'',no:'地図',na:''}),kaku:()=>{const q=KU?.ima();return q&&{shu:'見る所',mid:q.kagi,no:q.no,na:q.na};},km:()=>{const q=KM?.sagasu(KM.ima());return q&&{shu:'撤去の物',mid:q.id,no:q.id,na:q.na};},tt:()=>ttM,/* 近づくと出る大きい札。見る所の点なら見る所、ほかは測る点に付ける */ts:()=>{const p=!A5.tsE.hidden&&A5.T.kotae();if(!p)return null;const a=q=>Math.hypot(q.x-p.X,q.y-p.Y)<.0006,k=KU?.K().ten.find(q=>a(q)&&(!p.na||p.na.startsWith(q.no)));if(k)return{shu:'見る所',mid:k.kagi,no:k.no,na:k.na};const t=state.points.find(q=>a(q)&&(!p.na||q.name===p.na)),n=t?.name||p.na;return n?{shu:'測る点',mid:n,no:n,na:''}:BA.chizu();},haka:()=>{const s=HA.yoi()&&HA.G()?.sen();return s?{shu:'測る点',mid:s,no:s,na:''}:null;}};
+const kono=m=>m?P.filter(p=>p.shu===m.shu&&(p.mid===m.mid||p.no===m.no)):[],yobu=m=>m.shu==='地図'?'地図の写真':m.no+(m.na?' '+m.na:'');
+/* ---- 残す ---- */
+const f2=n=>String(n).padStart(2,'0'),jiku=t=>{const d=new Date(t);return d.getFullYear()+f2(d.getMonth()+1)+f2(d.getDate())+'-'+f2(d.getHours())+f2(d.getMinutes())+f2(d.getSeconds());};
+/* 使えない字を替え、名は 150 バイトまで。同じ名は番を足す */
+function naTsuke(m,t){const E=new TextEncoder();let a=(m.no+(m.na?'_'+m.na:'')).replace(/[\\/:*?"<>|\s\u0000-\u001f\u007f]+/g,'_').replace(/^[._]+/,'')||'写真';while(E.encode(a).length>150)a=[...a].slice(0,-1).join('');a+='_'+jiku(t);const S=new Set(P.map(p=>p.f.toLowerCase()));let f=a+'.jpg',i=2;while(S.has(f.toLowerCase()))f=a+'_'+i+++'.jpg';return f;}
+let kazuI=0,saigo=Promise.resolve(),tsuzuki=0;
+async function nokosu(f,m,k,ima){const[w,h]=await okisa(f),r=await chijimeru(f,w,h);if(k!==k0)throw Error('工事が替わったので、残していません。もう1度撮ってください');await yomiP;
+ const t=Date.now(),c=ima?.c,p={id:t.toString(36)+(++kazuI).toString(36).padStart(2,'0')+Math.random().toString(36).slice(2,5),shu:m.shu,mid:m.mid,no:m.no,na:m.na,toki:t,tori:m.tori,ftoki:m.tori==='era'&&num(f.lastModified)?f.lastModified:null,...(c?{x:c.x,y:c.y,gosa:num(c.accuracy)?c.accuracy:null,itoki:c.timestamp,awase:c.kijun?'基準点の差で合わせた':c.hiita?'位置合わせのずれを引いた':'合わせていない'}:{}),w:r.w,h:r.h,b:r.H.size,crc:r.crc,f:naTsuke(m,t),dashita:null,zip:null};
+ await tx(s=>{s.put(r.H,e_(p.id,'h'));s.put(r.C,e_(p.id,'c'));return s.put(p,e_(p.id,'m'));},true);
+ /* 読み戻しを見てから「残しました」と言う */
+ const y=await ehon(p,'h'),z=await ehon(p,'m'),o=async b=>new Uint8Array(await b.slice(-64).arrayBuffer()).join();if(!z||!y||y.size!==r.H.size||await o(y)!==await o(r.H))throw Error('写真を読み戻せませんでした。もう1度撮ってください');P.push(p);return p;}
+const wake=e=>/quota|full|space/i.test((e?.name||'')+(e?.message||''))||e?.name==='QuotaExceededError'?'端末の空きが足りないので、この写真は残せませんでした。前の写真は残っています。［全部まとめて出す］で出してから、要らない写真を消してください。':'この写真は残せませんでした（'+(e?.message||e)+'）。前の写真は残っています。';
+function uketoru(L_,m){if(!m||!L_.length)return;const k=m.k;tsuzuki+=L_.length;clearTimeout(modoT);tsutae('写真を残しています…',true);kaku();const c=state.current,ima={c:m.tori==='cam'&&c&&c.source==='GPS'&&num(c.x)?{...c}:null};
+ for(const f of L_)saigo=saigo.then(async()=>{let ng='';try{await nokosu(f,m,k,ima);}catch(e){console.warn(e);ng=wake(e);}tsuzuki--;/* 残し終わるまで、撮りかけの印は消さない（途中で落ちたら、次に開いた時に知らせる） */if(f===L_[L_.length-1]&&kakiYomu()?.toki===m.t)kakiKesu();akiMiru();kaku();if(ng)tsutae(ng,true);else if(!tsuzuki||L_.indexOf(f)===L_.length-1)tsutae('残しました　'+(m.shu==='地図'?'地図':m.no)+' '+kono(m).length+'枚');});}
+/* ---- カメラを開く前に、書きかけと今の画面を端末へ書く ---- */
+let mato=null,modoT=0;const kakiKesu=()=>{clearTimeout(modoT);try{localStorage.removeItem(OBO);}catch{}},kakiYomu=()=>{try{return JSON.parse(localStorage.getItem(OBO)||'null');}catch{return null;}};
+function kaite(ba,m){const t=Date.now();document.activeElement?.blur?.();window.dispatchEvent(new Event('pagehide'));/* 一言の部品は、頁が隠れる時の手で書きかけを残す。同じ手を今呼ぶ */const c=map.getCenter(),R={};for(const n of['jna','jmemo']){const v=HA.H()&&document.querySelector('#hakaru-dialog [data-k='+n+']')?.value;if(v)R[n]=v;}try{localStorage.setItem(OBO,JSON.stringify({k:k0,ba,mid:m.mid,toki:t,chi:[c.lat,c.lng,map.getZoom()],ran:R,...(ba==='ts'?{ts:(p=>({X:p.X,Y:p.Y,na:p.na,shurui:p.shurui||'ten'}))(A5.T.kotae())}:{})}));}catch{}return t;}
+const cam=el('input',{type:'file',id:'tr-cam',accept:'image/*',hidden:true}),era=el('input',{type:'file',id:'tr-era',accept:'image/*',multiple:true,hidden:true});cam.setAttribute('capture','environment');document.body.append(cam,era);
+function toru(ba,e){const m=BA[ba]?.();if(!m)return tsutae('先に、点を選んでください。',true);if(!k0||!yoi)return tsutae('工事を開いてから撮ってください。',true);if(aki!==null&&aki<SUKUNAI&&Date.now()-shirase>30000){shirase=Date.now();return tsutae('端末の空きが少なくなっています（残り 約 '+Math.max(0,Math.round(aki/MB))+'MB）。先に［全部まとめて出す］で出してください。このまま撮る時は、もう1度押してください。',true);}
+ mato={...m,k:k0,tori:e?'era':'cam'};mato.t=kaite(ba,m);const i=e?era:cam;i.value='';i.click();}
+for(const i of[cam,era]){i.onchange=()=>{const L_=[...i.files],m=mato;i.value='';if(L_.length)uketoru(L_,m);};i.addEventListener('cancel',()=>{kakiKesu();tsutae('写真は増えていません。');});}
+const DAME='撮った写真を受け取れませんでした。もう1度撮るか、スマホの写真から選んでください';
+/* 戻って来たのに何も来ない時（取り消しと見分けが付かないので、字は強くしない） */
+document.addEventListener('visibilitychange',()=>{clearTimeout(modoT);if(!document.hidden&&kakiYomu()&&mato)modoT=setTimeout(()=>{if(kakiYomu()&&!tsuzuki){kakiKesu();tsutae(DAME);}},4000);});
+/* 頁が読み直された時：同じ画面へ戻す */
+async function modosu(){const q=kakiYomu();if(!q)return;if(!(Date.now()-q.toki<36e5))return kakiKesu();const t0=Date.now(),mu=ms=>new Promise(r=>setTimeout(r,ms));while(kagi()!==q.k||!HA.yoi()||!yoi||KM&&!KM.K().yoi){if(Date.now()-t0>60000||document.body.classList.contains('linkchu')&&Date.now()-t0>40000)return kakiKesu();await mu(200);}await yomiP;await KU?.matsu?.();await KM?.matsu?.();if(kakiYomu()?.toki!==q.toki||mato)return;kakiKesu();
+ if(!document.querySelector('dialog[open]')&&!B.contains('km')){if(q.ba==='kaku'&&KU.K().ten.some(p=>p.kagi===q.mid))KU.hiraku(q.mid);else if(q.ba==='haka'){await HA.hiraku(q.mid);for(const n in q.ran||{}){const e=document.querySelector('#hakaru-dialog [data-k='+n+']');if(e&&!e.value)e.value=q.ran[n];}}else if((q.ba==='km'||q.ba==='tt')&&KM?.sagasu(q.mid)){KM.hiraku(q.mid);if(q.ba==='tt')TS?.hiraku();}else if(q.ba==='ts'&&q.ts&&num(q.ts.X)){if(A5.tsE.hidden)A5.tsDasu(q.ts);}else if(q.ba==='chizu'&&q.chi?.every(num))map.setView([q.chi[0],q.chi[1]],q.chi[2],{animate:false});await mu(50);}
+ kaku();const n=P.filter(p=>p.toki>=q.toki);/* 残した後に落ちた時は、残っていると言う */if(n.length)tsutae('残しました　'+(q.ba==='chizu'?'地図':n[n.length-1].no)+' '+kono(n[n.length-1]).length+'枚');else tsutae(DAME,true);}
+/* ---- 知らせ：窓が開いている時は窓の中、地図の時は上の帯 ---- */
+const jiE=[];let jiT=0;function tsutae(s,nagaku){for(const e of jiE)kae(e,s);clearTimeout(jiT);if(!nagaku)jiT=setTimeout(()=>{for(const e of jiE)kae(e,'');},9000);if(!document.querySelector('dialog[open]'))notice(s,Boolean(nagaku));}
+/* ---- 釦の組 ---- */
+const ato_=[];function kaku(){for(const f of ato_)f();for(const f of ato)f();}
+const ji=()=>{const e=el('p',{className:'tr-ji',role:'status'});jiE.push(e);return e;};
+function retsuE(L_,saki){const g=el('div',{className:'tr-g'});g.replaceChildren(...L_.map(p=>{const b=el('button',{type:'button',className:'tr-e'});b.setAttribute('aria-label',yobu(p)+' の写真');b.onclick=safely(()=>ookiku(p,saki));b._p=p;miruO.observe(b);return b;}));return g;}
+const miruO=new IntersectionObserver(R=>{for(const r of R)if(r.isIntersecting&&!r.target._y){r.target._y=true;ehon(r.target._p,'c').then(b=>{if(!b)return;const u=URL.createObjectURL(b),i=new Image();i.onload=i.onerror=()=>URL.revokeObjectURL(u);i.alt='';i.src=u;r.target.append(i);}).catch(()=>{});miruO.unobserve(r.target);}});
+/* 窓の中の組（見る所・測る点）：大きい釦＋小さい釦＋小さい絵 */
+function kumi(ba,cls){const a=bt('写真を撮る','tr-toru',()=>toru(ba)),b=bt('スマホの写真から選ぶ','quiet tr-era',()=>toru(ba,1)),g=el('div'),e=el('div',{className:'tr-kumi '+(cls||'')},el('div',{className:'tr-2'},a,b),ji(),g);let mae='';ato_.push(()=>{const m=BA[ba](),h=!k0;if(e.hidden!==h)e.hidden=h;if(h)return;if(a.disabled!==!m)a.disabled=b.disabled=!m;const L_=kono(m);kae(a,ba==='haka'&&m?m.no+' の写真を撮る':'写真を撮る');const s=L_.map(p=>p.id).join();if(s!==mae){mae=s;g.replaceChildren(...(L_.length?[retsuE([...L_].reverse(),m)]:[]));}});return e;}
+/* 狭い所の組（撤去の物・線を通す画面）：［写真を撮る］と［写真 n枚］。選ぶ・見る・消すは、開いた窓の中 */
+function semai(ba){const a=bt('写真を撮る','tr-toru',()=>toru(ba)),b=bt('写真 0枚','quiet tr-n',()=>mado(BA[ba](),ba));ato_.push(()=>{const m=BA[ba](),h=!k0||!m;if(a.hidden!==h)a.hidden=b.hidden=h;if(!h)kae(b,'写真 '+kono(m).length+'枚');});return[a,b];}
+if(KU)KU.fE.querySelector('.kk-mita').before(kumi('kaku'));
+document.getElementById('hk').before(kumi('haka','tr-haka'));
+{A5.tsE.querySelector('.ts-osu').after(kumi('ts','tr-ts'));let mae='';const f=()=>{const n=A5.tsE.hidden?'':(p=>p?p.na+p.X+p.Y:'')(A5.T.kotae());if(n!==mae){mae=n;kaku();}};new MutationObserver(f).observe(A5.tsE,{attributes:true,attributeFilter:['hidden']});A5.tsugi.push(f);}
+if(KM){document.querySelector('#km-shita .km-2 .km-yoko').append(...semai('km'));if(TS)TS.eB.before(el('div',{className:'tr-2 tr-tt'},...semai('tt')));}
+const chiE=el('div',{id:'tr-chizu',hidden:true});{const a=bt('写真を撮る','tr-toru',()=>toru('chizu')),b=bt('スマホの写真から選ぶ','quiet tr-era',()=>toru('chizu',1));a.id='tr-open';chiE.append(a,b);document.querySelector('.map-tools').after(chiE);ato_.push(()=>{const h=!k0;if(chiE.hidden!==h)chiE.hidden=h;});}
+/* 窓を開いた・物を替えた時に、釦の相手も替える */
+KU?.tsugi.push(kaku);{const H=document.getElementById('hakaru-dialog');new MutationObserver(kaku).observe(document.getElementById('hk'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']});H.addEventListener('close',()=>tsutaeKesu());document.getElementById('kaku-dialog')?.addEventListener('close',()=>tsutaeKesu());}
+function tsutaeKesu(){for(const e of jiE)kae(e,'');}
+if(KM)new MutationObserver(kaku).observe(document.querySelector('#km-ue h2'),{childList:true,characterData:true,subtree:true});
+/* ---- 写真の窓：一覧（小さい絵だけ）と、1 枚を大きく ---- */
+const lD=el('dialog',{id:'tr-l'}),oD=el('dialog',{id:'tr-o'});document.body.append(lD,oD);let lM=null;
+const lH=el('h2'),lG=el('div'),lE=bt('スマホの写真から選ぶ','',()=>lM&&toru(lM.ba,1)),lC=bt('写真を撮る','tr-toru',()=>lM&&toru(lM.ba));lD.append(lH,el('div',{className:'tr-2'},lC,lE),ji(),lG,el('p',{className:'hint',textContent:'この写真はアプリの中に残ります。スマホの写真アプリには入らない事が在ります。'}),bt('閉じる','quiet',()=>lD.close()));
+let lMae='';function mado(m,ba){if(!m)return;lM={m,ba};lMae='';madoKaku();if(!lD.open)lD.showModal();lD.scrollTop=0;}function madoKaku(){if(!lM)return;const L_=kono(lM.m),s=lM.m.shu+lM.m.mid+L_.map(p=>p.id).join();if(s===lMae)return;lMae=s;kae(lH,yobu(lM.m)+'　写真 '+L_.length+'枚');lG.replaceChildren(retsuE([...L_].reverse(),lM.m));}ato_.push(madoKaku);lD.addEventListener('close',()=>{lM=null;lG.replaceChildren();});
+const oH=el('p'),oI=el('div',{className:'tr-oi'}),oK=bt('消す','quiet',()=>{oK.hidden=true;oN.hidden=false;}),oN=el('div',{className:'tr-2',hidden:true},bt('本当に消す','aka',()=>kesu(oP)),bt('消さない','quiet',()=>{oK.hidden=false;oN.hidden=true;})),oJ=el('p',{className:'tr-ji',role:'status'});let oP=null,oU='';oD.append(oH,oI,oJ,oN,el('div',{className:'tr-2'},oK,bt('閉じる','',()=>oD.close())));
+async function ookiku(p){oP=p;oK.hidden=false;oN.hidden=true;kae(oJ,'');kae(oH,yobu(p)+'　'+tokiJi(p.toki)+(p.tori==='era'?'（スマホの写真から選んだ）':'')+(num(p.x)?'　位置の目安 '+goJi(p.gosa):'')+'　'+(p.dashita?'共有へ渡した':p.zip?'ZIP に入れた':'まだ出していない'));if(!oD.open)oD.showModal();const b=await ehon(p,'h');if(oP!==p)return;if(!b)return kae(oJ,'この写真は読めませんでした。');if(oU)URL.revokeObjectURL(oU);oU=URL.createObjectURL(b);oI.replaceChildren(el('img',{src:oU,alt:yobu(p)}));}
+oD.addEventListener('close',()=>{oP=null;oI.replaceChildren();if(oU)URL.revokeObjectURL(oU);oU='';});
+async function kesu(p){if(!p)return;await tx(s=>{s.delete(e_(p.id,'h'));s.delete(e_(p.id,'c'));return s.delete(e_(p.id,'m'));},true);P=P.filter(q=>q.id!==p.id);oD.close();kaku();tsutae('写真を 1枚消しました。');akiMiru();}
+/* 出した印（まとめて出す部品が使う） */
+async function shirushi(I,ran,t){const S=new Set(I),L_=P.filter(p=>S.has(p.id));if(!L_.length)return;for(const p of L_)p[ran]=t;await tx(s=>{let r;for(const p of L_)r=s.put(p,e_(p.id,'m'));return r;},true);}
+const dKaku=o=>{Object.assign(D8,o);return tx(s=>s.put({...D8},'d|'+k0),true);};
+A5.toru={P:()=>P,D8:()=>D8,dKaku,shirushi,ehon,kono,yobu,retsuE,ato,kagi,k:()=>k0,yomu,matsu:async()=>{await yomu();await saigo;},isogashi:()=>tsuzuki>0,saigo:()=>saigo,kaku,chiE,jiku,tsutae,akiMiru,toru,kaite,mado,kesu,DAME};
+{const f=redraw;redraw=function(){f();setTimeout(yomu,0);};}setInterval(()=>{if(kagi()!==k0)yomu();},1000);A5.tsugi.push(()=>{if(kagi()!==k0)yomu();});yomu();modosu().catch(error);
+})();
+</script>
+<script>
+'use strict';
+/* ===== v0.7.2 の足し：［全部まとめて出す］。記録（CSV・SIMA）と写真を 1 か所から出す。CSV と SIMA は、今の釦が使う同じ手から取る（中身を作り替えない）。外へ自動では送らない。出しても、記録も写真も消さない ===== */
+(()=>{
+const A5=window.aruku5,KU=A5.kaku,KM=A5.kimeru,HA=A5.hakaru,TS=A5.tosu,TR=A5.toru,{el}=A5,num=v=>typeof v==='number'&&Number.isFinite(v),MB=1048576,KAZU=10,OMO=40*MB;
+const kae=(e,s)=>{if(e.textContent!==s)e.textContent=s;},bt=(t,c,f)=>{const b=el('button',{type:'button',textContent:t,className:c||''});b.onclick=safely(f);return b;};
+const kagi=()=>state.ren5||state.demo||!state.gid?'':'g:'+state.gid;
+const jikoku=t=>num(t)?tokiJi(t)+':'+String(new Date(t).getSeconds()).padStart(2,'0'):'',f3=v=>num(v)?v.toFixed(3):'',c1=v=>{const s=v===null||v===undefined?'':String(v);return/[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+/* 写真の部品を外した箱でも動く様に、出した時刻の棚は写真の箱を借り、無ければ持たない */
+const D8=()=>TR?.D8()||{},P=()=>TR?.P()||[];
+/* ---- 今の記録を集める ---- */
+function atsumeru(){const R=[],g=genbaNa().replace(/\.json$/i,'').replace(/[\\/:*?"<>|\s]/g,'_'),toki=Date.now(),d=D8(),z=jikoku(toki).replace(/[-: ]/g,'').slice(2,12);
+ if(KU){const f=KU.csv();if(f.kazu)R.push({shu:'kaku',ji:'見た所',kazu:f.kazu,mada:Object.values(KU.K().ki).filter(r=>(r.mita||r.ji)&&(r.t||1)>(d.kaku||0)).length,L:[new File([f.ji],f.na,{type:'text/csv'})]});}
+ if(KM){const f=KM.csv(),S=TS?Object.values(TS.T().sen).filter(s=>!s.kesu&&s.ten?.length):[];if(f.kazu)R.push({shu:'km',ji:'撤去の決め・線',kazu:f.kazu,mada:Object.values(KM.K().ki).filter(r=>(r.kime||r.ji||r.scale?.length)&&(r.t||r.toki||1)>(d.km||0)).length+S.filter(s=>(s.t||1)>(d.km||0)).length,L:[new File([f.ji],f.na,{type:'text/csv'})]});}
+ const H=HA.yoi()&&HA.H();if(H&&!H.hakatteiru()){const f=H.fairu();if(f.kazu)R.push({shu:'haka',ji:'測った点',kazu:f.kazu,mada:H.kazu().dashiteNai+(A5.sumaho?A5.sumaho.L().filter(r=>!r.dashita).length:0),ids:f.ids,sima:f.simaKazu,L:[f.csv,f.nama],S:f.simaKazu?[f.sima,f.simaTxt]:null});}
+ return{R,g,z,toki,P:[...P()]};}
+/* 写真の一覧。位置はスマホの目安 */
+function ichiran(A){const R=[['番号','物の種','物の名','写真のファイル名','残した時刻','撮り方','選んだファイルの時刻','位置X（目安）','位置Y（目安）','位置の誤差(m)','位置を取った時刻','位置の合わせ','横(画素)','縦(画素)','大きさ(バイト)','出したか','現場','系','何の記録か']],G=genbaNa().replace(/\.json$/i,''),Z=$('zone').value;for(const p of A.P)R.push([p.no,p.shu,p.na,p.f,jikoku(p.toki),p.tori==='era'?'スマホの写真から選んだ':'アプリで撮った',jikoku(p.ftoki),f3(p.x),f3(p.y),num(p.gosa)?p.gosa.toFixed(3):'',jikoku(p.itoki),p.awase||'',p.w,p.h,p.b,p.dashita?'共有へ渡した '+jikoku(p.dashita):p.zip?'ZIP に入れた '+jikoku(p.zip):'まだ',G,Z,'写真の一覧（位置はスマホの目安。測量の成果ではない）']);return new File(['\ufeff'+R.map(l=>l.map(c1).join(',')).join('\r\n')+'\r\n'],'写真の一覧_'+A.g+'_'+A.z+'.csv',{type:'text/csv'});}
+/* 共有の組：1 回 10 個・40MB まで（端末の限りは 10 個・50MB）。SIMA は .sim のままだと断られるので、共有だけは今の［共有で出す］と同じ .txt の形にする */
+async function kumu(A,zen){const F=[];for(const r of A.R)if(zen||r.mada)for(const f of[...r.L,...(r.S?[r.S[1]]:[])])F.push({f,shu:r.shu});const L_=A.P.filter(p=>zen||!p.dashita&&!p.zip);if(L_.length)F.push({f:ichiran(A),shu:'ichi'});
+ for(const p of L_){const b=await TR.ehon(p,'h');if(!b)throw Error(p.f+' が読めませんでした');F.push({f:new File([b],p.f,{type:'image/jpeg',lastModified:p.toki}),shu:'sha',id:p.id});}
+ const K=[];let k=null;for(const q of F){if(!k||k.length>=KAZU||k.b+q.f.size>OMO){k=[];k.b=0;K.push(k);}k.push(q);k.b+=q.f.size;}return K;}
+/* ---- ZIP（縮めない・自前）。名は UTF-8 の印を付ける ---- */
+let T_=null;const crc=u=>{if(!T_){T_=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T_[n]=c>>>0;}}let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=T_[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+async function zip(A){const E=new TextEncoder(),O=[],C=[];let i=0,n=0;const ireru=(na,b,c,t)=>{const N=E.encode(na),d=new Date(t),jt=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,jd=d.getFullYear()-1980<<9|d.getMonth()+1<<5|d.getDate(),h=new DataView(new ArrayBuffer(30));[[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,jt,2],[12,jd,2],[14,c,4],[18,b.size,4],[22,b.size,4],[26,N.length,2],[28,0,2]].forEach(([o,v,w])=>w===4?h.setUint32(o,v,true):h.setUint16(o,v,true));const m=new DataView(new ArrayBuffer(46));[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,jt,2],[14,jd,2],[16,c,4],[20,b.size,4],[24,b.size,4],[28,N.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,i,4]].forEach(([o,v,w])=>w===4?m.setUint32(o,v,true):m.setUint16(o,v,true));O.push(h.buffer,N,b);C.push(m.buffer,N);i+=30+N.length+b.size;n++;};
+ const F=A.R.flatMap(r=>[...r.L,...(r.S?[r.S[0]]:[])]);if(A.P.length)F.push(ichiran(A));for(const f of F)ireru(f.name,f,crc(new Uint8Array(await f.arrayBuffer())),A.toki);
+ for(const p of A.P){const b=await TR.ehon(p,'h');if(!b||b.size!==p.b)throw Error(p.f+' が読めませんでした。ZIP は作っていません');ireru('写真/'+p.f,b,p.crc,p.toki);}
+ let s=0;for(const c of C)s+=c.byteLength;if(i+s>4e9)throw Error('写真が多すぎて、1つのZIPに入りません。［共有で出す］を使ってください');const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,n,true);e.setUint16(10,n,true);e.setUint32(12,s,true);e.setUint32(16,i,true);return{f:new File([...O,...C,e.buffer],'まとめ_'+A.g+'_'+A.z+'.zip',{type:'application/zip'}),n};}
+/* ---- 窓 ---- */
+const D=el('dialog',{id:'ds'}),jE=el('p',{className:'tr-ji',role:'status'}),kE=el('div',{className:'ds-k'}),sE=el('div',{className:'ds-s'}),zB=bt('ZIP で保存','',()=>zipOsu()),mB=bt('出した物も、もう1度出す','quiet',()=>{zenbu=!zenbu;hiraku();}),gE=el('div');
+D.setAttribute('aria-label','全部まとめて出す');D.append(el('div',{className:'hk-ue'},el('h2',{textContent:'全部まとめて出す'}),bt('地図へ戻る','quiet',()=>D.close())),kE,jE,el('h3',{textContent:'共有で出す'}),sE,mB,el('h3',{textContent:'1つのファイルにする'}),zB,el('p',{className:'hint',textContent:'ZIP には、記録と写真を全部入れて、この端末に保存します。出しても、記録と写真はアプリに残ります。'}),gE);document.body.append(D);
+let A=null,K=[],zenbu=false,ban=0,chu=false;const mb=b=>b<MB?Math.max(1,Math.round(b/1024))+'KB':(b/MB).toFixed(1)+'MB';
+async function hiraku(ji){const n=++ban;if(!D.open){zenbu=false;D.showModal();D.scrollTop=0;}kae(jE,ji||'');kE.replaceChildren(el('p',{className:'hint',textContent:'数えています…'}));sE.replaceChildren();zB.disabled=mB.disabled=true;await hitoma();if(TR)await TR.matsu();if(n!==ban)return;A=atsumeru();const p=A.P,m=p.filter(q=>!q.dashita&&!q.zip).length,gyou=(na,k,d)=>el('div',{className:'ds-g'},el('span',{textContent:na}),el('b',{textContent:k}),el('small',{textContent:d?'まだ '+d:k?'出した':''})),k=s=>A.R.find(r=>r.shu===s)||{kazu:0,mada:0};
+ kE.replaceChildren(gyou('見た所',k('kaku').kazu,k('kaku').mada),gyou('撤去の決め・線',k('km').kazu,k('km').mada),gyou('測った点',k('haka').kazu,k('haka').mada),...(TR?[gyou('写真',p.length,m)]:[]));
+ const aru=A.R.length+p.length>0;zB.disabled=!aru;kae(zB,'ZIP で保存（写真 '+p.length+'枚・'+mb(p.reduce((s,q)=>s+q.b,0)+20000)+'）');K=await kumu(A,zenbu);if(n!==ban)return;mB.hidden=!aru;mB.disabled=false;kae(mB,zenbu?'まだの物だけにする':'出した物も、もう1度出す');kumiKaku(aru);gE.replaceChildren(...(TR&&p.length?[el('h3',{textContent:'写真の一覧　'+p.length+'枚'}),TR.retsuE([...p].reverse()),el('p',{className:'hint',textContent:'この写真はアプリの中に残ります。スマホの写真アプリには入らない事が在ります。'})]:[]));}
+function kumiKaku(aru){const dame=K.length&&!(navigator.canShare&&navigator.canShare({files:K[0].map(q=>q.f)}));if(!K.length)return sE.replaceChildren(el('p',{className:'hint',textContent:aru?'まだ出していない物は、在りません。':'記録も写真も、まだ在りません。'}));if(dame)return sE.replaceChildren(el('p',{className:'hint',textContent:'この端末では共有が使えません。下の［ZIP で保存］を使ってください。'}));
+ sE.replaceChildren(...K.map((k,i)=>{const s=k.filter(q=>q.shu==='sha').length,r=k.length-s,b=bt((K.length>1?(i+1)+'／'+K.length+' を出す':'共有で出す')+'（'+[r?'記録 '+r+'個':'',s?'写真 '+s+'枚':'',mb(k.b)].filter(Boolean).join('・')+'）','',()=>dasu(k,b));if(k.sumi){b.classList.add('sumi');kae(b,(K.length>1?(i+1)+'／'+K.length+'　':'')+'共有へ渡した ✓（もう1度）');}return b;}));}
+const nokori=()=>{const L_=K.filter(k=>!k.sumi);return L_.length?'残り '+L_.length+'回（'+L_.reduce((s,k)=>s+k.length,0)+'個）です。':'これで全部です。';};
+async function dasu(k){if(chu)return;const a=A;chu=true;try{await navigator.share({files:k.map(q=>q.f),title:'まとめ_'+a.g});}catch(e){kae(jE,e.name==='AbortError'?'取りやめました。この分は、まだ出していません。'+nokori():'共有が止まりました（'+(e.message||e.name)+'）。この分は、まだ出していません。もう1度押すか、［ZIP で保存］を使ってください。'+nokori());return;}finally{chu=false;}
+ k.sumi=true;kumiKaku(true);kae(jE,'共有へ渡しました。相手の所で、届いた数を見てください。'+nokori());await sumi(k,a,'dashita');}
+async function sumi(k,a,ran){const t=Date.now(),S=new Set(k.map(q=>q.shu)),o={};for(const r of a.R)if(S.has(r.shu)&&(ran==='zip'||a.R&&K.filter(x=>x.some(q=>q.shu===r.shu)).every(x=>x.sumi))){if(r.shu==='haka')await HA.H()?.dashita(r.ids);else o[r.shu]=a.toki;}if(TR){if(Object.keys(o).length)await TR.dKaku(o);await TR.shirushi(k.filter(q=>q.id).map(q=>q.id),ran,t);TR.kaku();}}
+let kumiChu=false;async function zipOsu(){if(kumiChu||!A)return;kumiChu=true;zB.disabled=true;kae(jE,'ZIP を組んでいます…');await hitoma();try{const a=A=atsumeru(),z=await zip(a),u=URL.createObjectURL(z.f),h=el('a',{href:u,download:z.f.name});document.body.append(h);h.click();h.remove();setTimeout(()=>URL.revokeObjectURL(u),12e4);A5.dasu.saigo=z.f;await sumi([...a.R.map(r=>({shu:r.shu})),...a.P.map(p=>({shu:'sha',id:p.id}))],a,'zip');await hiraku('ZIP を保存へ出しました（'+z.n+'個入り・'+mb(z.f.size)+'）。「ダウンロード」に在るか見てください。');}catch(e){kae(jE,'ZIP を作れませんでした（'+(e.message||e)+'）。記録と写真は残っています。');}finally{kumiChu=false;zB.disabled=false;}}
+D.addEventListener('close',()=>{ban++;gE.replaceChildren();sE.replaceChildren();K=[];A=null;});
+const oB=bt('全部まとめて出す','',()=>hiraku());oB.id='ds-open';if(TR){TR.chiE.append(oB);TR.ato.push(()=>{if(D.open&&A&&A.P.length!==TR.P().length&&!TR.isogashi())hiraku();});}else{const e=el('div',{id:'tr-chizu'},oB);document.querySelector('.map-tools').after(e);setInterval(()=>{e.hidden=!kagi();},1000);}
+A5.dasu={hiraku,atsumeru,kumu,zip,K:()=>K,A:()=>A,D,isogashi:()=>chu||kumiChu,saigo:null};
+})();
+</script>
+<script>
+'use strict';
+/* ===== v0.7.2 の足し：［更新する］。置き場の sw.js（2.6KB。頭に版の字と図の指紋が在る）を、控えを通さずに読んで、手元と違う時だけ上に出す。勝手には開き直さない。鍵は扱わない・残さない =====
+   今の替わり方との分け：開く時に置き場の新しい頁を 3 秒待つ手（sw.js）と、図の入れ直し（linkHiraku）はそのまま。ここは「開いた後に気づいて知らせる」と「押した時に、新しい版が端末に入ったのを見てから開き直す」だけ */
+(()=>{
+const A5=window.aruku5,{el}=A5,TR=A5.toru,kae=(e,s)=>{if(e.textContent!==s)e.textContent=s;},mu=ms=>new Promise(r=>setTimeout(r,ms)),HA_=h=>String(h||'').split('-')[0];
+const kB=el('button',{type:'button',textContent:'更新する'}),jE=el('b'),bB=el('button',{type:'button',className:'quiet',textContent:'×'}),D=el('div',{id:'koushin',role:'status',hidden:true},jE,kB,bB);bB.setAttribute('aria-label','あとで');document.querySelector('header').after(D);
+let mita=0,atoDe='',sugata='',chu=false;
+/* 置き場の札を読む。開くのを待たせない様に、画面が開いた後に、5 秒で打ち切る */
+async function yomu(){if(navigator.onLine===false)return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);try{const r=await fetch('./sw.js',{cache:'no-store',signal:c.signal});if(!r.ok)return null;const m=/HAN='aruku-([\w.-]+)',D1='([0-9a-f]{16})'/.exec(await r.text());return m?{han:m[1],d1:m[2]}:null;}catch{return null;}finally{clearTimeout(t);}}
+/* 手元の図の指紋（リンクで入れた図の時だけ）。無い時は比べない */
+const zuIma=()=>!state.demo&&!state.ren5&&state.gid?state.link||'':'';
+const kagiAru=()=>/^#k=[0-9a-f]{64}$/i.test(location.hash);
+function chigai(o){if(!o)return'';if(o.han!==HAN)return'han|'+o.han;const z=zuIma();return z&&z!==o.d1?(kagiAru()?'zu|':'kagi|')+o.d1:'';}
+function dasu(c){sugata=c;const s=c.split('|')[0],h=!c||c===atoDe;if(!h){kae(jE,s==='han'?'新しい版が在ります':s==='zu'?'新しい図が在ります':'新しい図が在ります。お渡しした絵をカメラで写すか、リンクを押してください');kB.hidden=s==='kagi';}if(D.hidden!==h)D.hidden=h;}
+async function miru(){if(chu)return;mita=Date.now();const o=await yomu();if(chu||!o)return;dasu(chigai(o));}
+const isogashi=()=>Boolean(TR?.isogashi()||A5.dasu?.isogashi()||A5.hakaru.H()?.hakatteiru?.());
+async function koushin(){if(chu||!sugata)return;chu=true;kB.disabled=true;const[s,atai]=sugata.split('|');try{
+ if(isogashi()){kae(jE,'写真を残す・測る手が終わってから、更新します…');while(isogashi())await mu(200);}
+ document.activeElement?.blur?.();window.dispatchEvent(new Event('pagehide'));if(state.gid&&!state.demo)await hozonIma();
+ if(s==='zu'){kae(jE,'新しい図を入れています…');await linkHiraku();sugata='';D.hidden=true;return;}
+ kae(jE,'新しい版を取っています…');const r=await navigator.serviceWorker?.getRegistration?.().catch(()=>null);
+ if(r){const t0=Date.now();r.update().catch(()=>{});while(!(await caches.has('aruku-'+atai)&&await caches.open('aruku-'+atai).then(c=>c.match('./'))&&!r.installing&&!r.waiting)){if(Date.now()-t0>30000){kae(jE,'電波が弱く、まだ取れません。今の版のまま使えます');return;}await mu(250);}}
+ location.reload();await mu(8000);}catch(e){error(e);}finally{chu=false;kB.disabled=false;}}
+kB.onclick=safely(koushin);bB.onclick=()=>{atoDe=sugata;D.hidden=true;};
+/* 前からの短い知らせ（新しいリンクが在ります）は、上の帯が同じ事を出している時は重ねない */
+{const f=notice;notice=function(t,...a){if(t==='新しいリンクが在ります'){miru();return navigator.onLine===false?f(t,...a):undefined;}return f(t,...a);};}
+/* 設定：［更新を確かめる］ */
+const sJ=el('p',{className:'hint',role:'status'}),sB=el('button',{type:'button',className:'quiet',textContent:'更新を確かめる'});sB.id='ks-miru';sB.onclick=safely(async()=>{sB.disabled=true;kae(sJ,'見ています…');try{const o=await yomu();if(!o)return kae(sJ,'電波が無いので確かめられません');const c=chigai(o);atoDe='';dasu(c);kae(sJ,!c?'一番新しい版です '+HA_(HAN):c.startsWith('han')?'新しい版（'+HA_(o.han)+'）が在ります。上の［更新する］を押してください':jE.textContent);}finally{sB.disabled=false;}});
+$('denpa').after(sB,sJ);
+const hajime=()=>setTimeout(miru,3500);document.readyState==='complete'?hajime():addEventListener('load',hajime);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-mita>60000)setTimeout(miru,800);});
+A5.koushin={miru,yomu,chigai,koushin,D,sugata:()=>sugata};
+})();
+</script>
+<script>
+'use strict';
+/* ===== v0.7.2b の足し：座標一覧を 4 つの組に分ける。押した組だけが一覧に出て、地図でもその組の点だけを出す（案内中の点・測った点は消さない）。［測る ○／84］の数と順は替えない ===== */
+(()=>{
+const A5=window.aruku5,{el}=A5,OBO='aruku_kumi',kae=(e,s)=>{if(e.textContent!==s)e.textContent=s;};
+/* 組：名の見分け・色。釦の字は、図のまとめの組の名をそのまま使う（ここには書かない）。どの現場でも、在る組だけ出す */
+const KU=[['ichi',/範囲.*第一|第一.*範囲/,'','#ff4fa3'],['zen',/範囲.*全体|全体.*範囲/,'','#e01010'],['sen',/線形/,'','#0b4fc4'],['kijun',/^基準点/,'','#7b3fb5']];
+const kumi=p=>{const g=p.g||'基準点';for(const q of KU)if(q[1].test(g))return q[0];return'';};
+let arT=null,ar={},kuM=new Map();const aru=()=>{if(arT!==state.points){arT=state.points;ar={};kuM=new Map();for(const p of state.points){const k=kumi(p);kuM.set(p,k);if(k)(ar[k]||(ar[k]=[])).push(p);}/* 組の色を、点の丸にも使う */if(ar.ichi)for(const k in ar)for(const p of ar[k])if(p.gi<KUMIIRO.length)KUMIIRO[p.gi]=KU.find(q=>q[0]===k)[3];}return ar;};
+let sel=null;try{sel=JSON.parse(localStorage.getItem(OBO)||'null');}catch{}
+/* 第一施工の組が在る現場だけで働く。ほかの現場・練習は前のまま */
+const ima=()=>{const a=aru();if(!a.ichi||state.demo||state.ren5)return'';return sel===''?'':a[sel]?sel:'ichi';};
+/* 測った点の名。一覧の数と、地図で消さない点に使う */
+let hakN=new Set();const hak=()=>{const H=A5.hakaru.yoi()&&A5.hakaru.H();hakN=new Set(H?H.zenbu().filter(r=>r.jotai!=='TOCHU').map(r=>r.na):[]);return hakN;},sumi=p=>hakN.has(p.name)||Boolean(state.oeta[p.kagi]);
+const ji=k=>(aru()[k]?.[0]?.g||'').replace(/[\s_]*\d+\s*点$/,'');
+const K9=A5.kumi={KU,ji,kumi,aru,ima,ato:[],sumi,hak,dake:()=>false/* 線だけの時は true（切り替えの部品が入れる） */,kakusu:()=>false/* 見る所の印を隠す時 true（同じく） */,maru:()=>false/* 線形の点の丸を隠す時 true（同じく） */,naka:t=>Boolean(t?.kagi&&aru().ichi&&state.points.some(p=>p.kagi===t.kagi))};
+{const f=tenMieru;tenMieru=p=>{const s=ima();if(!s)return f(p);if(state.target?.kagi===p.kagi)return true;if(sumi(p))return true;if(K9.dake())return false;const k=kuM.get(p)??kumi(p);return(!k||k===s)&&f(p);};}
+{const f=tenKaku;tenKaku=function(){hak();aru();f();};}
+let matoK='';
+function erabu9(s){sel=s;try{localStorage.setItem(OBO,JSON.stringify(s));}catch{}kakuB();/* 一覧を開いている時は、一覧の手を先に返し、下の地図は少し後で描く。その間に行き先が決まったら、寄せない */const t=state.target,go=async()=>{if(sel!==s)return;const r=await Promise.all(K9.ato.map(f=>f(s,t)));if(!r.some(Boolean)){await hitoma();tenKaku();}};if(D.open)setTimeout(safely(go),160);else safely(go)();}
+/* 行き先が替わったら、前の行き先（ほかの組の点）を残さず描き直す */
+document.addEventListener('cad-target',()=>{if(!ima())return;setTimeout(()=>{const t=state.target,p=t&&state.points.find(q=>q.kagi===t.kagi),k=p&&(K9.dake()||kumi(p)!==ima())?p.kagi:'';if(k!==matoK){matoK=k;tenKaku();}},0);});
+/* ---- 座標一覧の頭：大きい釦 4 つ ---- */
+const D=$('list-dialog'),gE=el('div',{id:'k9'}),top=D.querySelector('.list-top'),hE=el('details',{id:'k9-hoka'},el('summary',{textContent:'ほかの見方（全部の組・見る所）'}));top.before(gE);top.after(hE);
+const BU=KU.map(q=>{const jE=el('span'),n=el('b'),h=el('small'),b=el('button',{type:'button'},jE,n,h);b.dataset.k=q[0];b.style.setProperty('--k9',q[3]);b.onclick=safely(()=>{erabu9(q[0]);awaseS();listKaku();D.scrollTop=0;});return{k:q[0],b,n,h,jE};});gE.append(...BU.map(q=>q.b));/* 一覧を送っても、4 つの釦は上に残る */const ueO=()=>{const h=D.querySelector('.surface-heading').offsetHeight;if(h)gE.style.top=h-14+'px';};
+const naG=k=>aru()[k]?.[0]?.g||'',sG=$('list-group');
+function awaseS(){const s=ima();if(s)sG.value=naG(s);}
+function kakuB(){const a=aru(),s=ima(),ok=Boolean(a.ichi)&&!state.demo&&!state.ren5;gE.hidden=hE.hidden=!ok;if(sG.parentNode!==(ok?hE:top))(ok?hE:top).append(sG);if(!ok)return;for(const q of BU){const L_=a[q.k]||[];q.b.hidden=!L_.length;kae(q.jE,ji(q.k));kae(q.n,String(L_.length));kae(q.h,'測った '+L_.filter(sumi).length+'／'+L_.length);q.b.setAttribute('aria-pressed',String(q.k===s&&sG.value===naG(q.k)));}}
+{const f=$('list-open').onclick;$('list-open').onclick=e=>{hak();const g=ima()&&naG(ima());/* 開く前に組を決めておき、行を作るのを 1 回で済ませる */if(g&&sG.value!==g){sG.replaceChildren(new Option(g,g));sG.value=g;}f(e);if(!g)return kakuB();ueO();D.querySelector('.list-on')?.scrollIntoView({block:'center'});};}
+sG.addEventListener('change',()=>{const k=KU.map(q=>q[0]).find(k=>naG(k)&&naG(k)===sG.value);if(k)erabu9(k);else if(sG.value==='')erabu9('');else kakuB();});
+/* 一覧の行：左の帯＝組の色。測った・まだは、字と印で分ける */
+{const f=listKaku;listKaku=function(){f();kakuB();if(!aru().ichi)return;const M=new Map(state.points.map(p=>[p.name+'|'+(p.g||'基準点'),p])),GN=[...new Set(state.points.map(p=>p.g||'基準点'))];for(const b of $('list-body').children){const n=b.querySelector?.('strong'),s=b.querySelector?.('small');if(!n||!s)continue;const g=GN.find(g=>s.textContent.startsWith(g)),p=M.get(n.textContent.replace(/^✓ /,'')+'|'+g),k=p&&kumi(p);if(!k)continue;b.classList.add('k9-g');b.style.setProperty('--k9',KU.find(q=>q[0]===k)[3]);const y=sumi(p);b.classList.toggle('k9-sumi',y);/* 測る 84 点の行には、前からの印（まだ・使える ほか）が付く。それは触らない */if(s.childElementCount)continue;s.textContent=(sG.value===''?ji(k)+'　':'')+(y?'✓ 測った':'□ まだ');}};}
+/* 上の帯が［新しい図が在ります］を出している時は、同じ事の小さい知らせを重ねない（帯が出ない時だけ出す）。写しを貼る道を言う知らせは、中身が違うので残す */
+{const ob=()=>{const e=$('koushin');return Boolean(e&&!e.hidden&&e.getClientRects().length);};let deta=ob();if($('koushin'))new MutationObserver(()=>{deta=deta||ob();if(ob()&&$('notice').textContent.startsWith('新しい図が在ります。お渡ししたリンクをもう'))$('notice').style.display='none';}).observe($('koushin'),{attributes:true,attributeFilter:['hidden']});const f=notice;notice=function(t,...a){if(typeof t==='string'&&t.startsWith('新しい図が在ります。お渡ししたリンクをもう')){if(deta||ob())return;return void setTimeout(()=>{if(!deta&&!ob())f(t,...a);},4000);}return f(t,...a);};}
+Object.assign(K9,{erabu:erabu9,naG,kakuB});if(state.points.length)tenKaku();
+})();
+</script>
+<script>
+'use strict';
+/* ===== v0.7.2b の足し：地図の上の、範囲 2 つの切り替え。初めは線だけ、［点を出す］で点と番号。線か点を 1 回押したら、一番近い角へすぐ案内。外しても、4 つの組（v9_kumi.js）は動く ===== */
+(()=>{
+const A5=window.aruku5,K9=A5.kumi;if(!K9)return;const {el}=A5,B=document.body.classList,safe=safely,OBO='aruku_kumi_ten',YUBI=22,kae=(e,s)=>{if(e.textContent!==s)e.textContent=s;},irK=k=>K9.KU.find(q=>q[0]===k)[3],hani=s=>s==='ichi'||s==='zen';
+let ten=false;try{ten=localStorage.getItem(OBO)==='1';}catch{}
+K9.dake=()=>!ten&&hani(K9.ima());
+/* 見る所の印は、線だけの時も点を出した時も出さない。［見る］を押したら全部出し、範囲を押した時・範囲の角へ案内を始めた時に消す（見る所へ案内中の 1 つは、行き先の印で残る） */
+let miru=false;K9.kakusu=q=>!miru&&!state.demo&&!state.ren5&&Boolean(K9.aru().ichi&&K9.aru().zen)&&state.target?.kagi!==q.kagi;K9.maru=p=>K9.dake()&&/線形/.test(p.layer)&&p.points.length>4&&p.m[2]-p.m[0]<2&&p.m[3]-p.m[1]<2;
+const miruSet=v=>{if(miru===v)return;miru=v;kaku();A5.kaku.ita?.kaku();fudaIta.kaku();};
+const kB=['ichi','zen'].map(k=>{const b=el('button',{type:'button'});b.dataset.k=k;b.style.setProperty('--k9',irK(k));b.onclick=safe(()=>osu(k));return b;}),tB=el('button',{type:'button',id:'k9-ten',className:'quiet',hidden:true}),kE=el('div',{id:'k9-kiri',hidden:true},el('div',{},...kB));kE.setAttribute('role','group');kE.setAttribute('aria-label','地図に出す範囲');document.querySelector('.map-tools').before(kE);/* ［点を出す］は、畳んだ［範囲：…］の在った所に置く＝釦の列は前と同じ長さ */$('hani').after(tB);
+tB.onclick=safe(()=>{ten=!ten;try{localStorage.setItem(OBO,ten?'1':'0');}catch{}kaku();zuIta.kaku();return hitoma().then(()=>tenKaku());});
+/* 見せ方：［範囲：全部］［図だけ］［現況：○○］を 1 つにまとめる。［図だけ］の間は、戻す釦がそのまま出る */
+const mE=el('div',{id:'k9-mise',hidden:true}),mN=el('div',{id:'k9-naka',hidden:true}),mO=el('button',{type:'button',className:'quiet',textContent:'見せ方'}),aB=el('button',{type:'button',className:'quiet',textContent:'範囲：全部'}),mkB=el('button',{type:'button',className:'quiet',textContent:'見る所の印を消す',hidden:true});
+const tojiN=()=>{mN.hidden=true;mO.setAttribute('aria-expanded','false');};mO.onclick=safe(()=>{const v=mN.hidden;mN.hidden=!v;mO.setAttribute('aria-expanded',String(v));if(!v)return;const g=document.querySelector('.map-tools>.gen-b');if(g)mN.append(g);});
+aB.onclick=safe(()=>{tojiN();K9.erabu('');});mkB.onclick=safe(()=>{tojiN();miruSet(false);});$('zudake').after(mE);mN.append(aB,$('zudake'),mkB);mE.append(mO,mN);$('zudake').addEventListener('click',tojiN);{const g=document.querySelector('.map-tools>.gen-b');if(g)mN.append(g);}$('map').addEventListener('pointerdown',tojiN,{passive:true,capture:true});
+$('kk-open')?.addEventListener('click',()=>miruSet(true));
+/* 線形・範囲の組が無い現場では、前の並びへ戻す */
+const modosu=h=>{if(h===(mE.dataset.m==='1'))return;mE.dataset.m=h?'1':'';if(h)mE.before($('zudake'),...mN.querySelectorAll('.gen-b'));else mN.append($('zudake'),...document.querySelectorAll('.map-tools>.gen-b'));};
+function kaku(){const s=K9.ima(),a=K9.aru(),h=!a.ichi||!a.zen||Boolean(state.demo||state.ren5);modosu(h);if(kE.hidden!==h)kE.hidden=h;for(const b of kB){kae(b,K9.ji(b.dataset.k).replace(/の範囲$/,''));const v=String(b.dataset.k===s);if(b.getAttribute('aria-pressed')!==v)b.setAttribute('aria-pressed',v);}const n=h||!hani(s);if(tB.hidden!==n)tB.hidden=n;kae(tB,ten?'線だけにする':'点を出す');if(mE.hidden!==h)mE.hidden=h;kae(aB,s===''?'範囲：全部 ✓':'範囲：全部');mkB.hidden=!miru;}
+/* 選んだ範囲の線：太い線と、下の図が読める薄い色。図の線（鍵の中）から取る。無ければ点を順に結ぶ */
+const iro=L.layerGroup().addTo(map);let seT=null,seZ=null,se={};
+function senL(s){if(seT!==state.points||seZ!==zuC){seT=state.points;seZ=zuC;se={};}if(se[s])return se[s];const R=zuC?zuC.li.filter(q=>rui(q.layer)===s&&/範囲/.test(q.layer)&&q.points.length>1).map(q=>q.points):[];return se[s]=R.length?R:[[...(K9.aru()[s]||[]),(K9.aru()[s]||[])[0]].filter(Boolean)];}
+function futoi(s){iro.clearLayers();if(!hani(s)||!K9.aru().ichi)return;for(const P of senL(s)){const a=P[0],b=P[P.length-1],to=P.length>3&&(Math.hypot(a.x-b.x,a.y-b.y)<.01||P.length>=(K9.aru()[s]||[]).length);(to?L.polygon:L.polyline)(P.map(ll),{color:irK(s),weight:6,opacity:.95,fill:to&&s==='zen',fillOpacity:.1,interactive:false,smoothFactor:0}).addTo(iro);}}
+/* 釦の下で、下の札より上の、空いている四角 */
+const aki=()=>{const h=hirosa(),m=map.getContainer().getBoundingClientRect(),v=[...document.querySelectorAll('.map-tools button,#tr-chizu button')].filter(e=>e.getClientRects().length&&!mN.contains(e)).map(e=>e.getBoundingClientRect().bottom-m.top),y=Math.max(60,...v)+14+(state.target?0:41);/* 行き先が決まると［拡大写真］が 1 つ増えて、釦の列が下へ伸びる分も空ける */return{y,h,H:m.height,k:{paddingTopLeft:[16,y],paddingBottomRight:[16,h.paddingBottomRight[1]]}};},Zf=(b,o)=>map.getBoundsZoom(b,false,L.point(o.paddingTopLeft).add(o.paddingBottomRight));
+/* 範囲の全部が、釦の下に隠れない所へ入る大きさ。釦の下の広い所と、前からの寄せ方の、大きく見える方 */
+function yose(L_){const b=L.latLngBounds(L_.map(ll));if(!b.isValid())return;ouTome();const{y,h,H,k}=aki(),yoko=innerWidth<=760&&H-y-h.paddingBottomRight[1]>60&&Zf(b,k)>=Zf(b,h)-1;map.fitBounds(b,{...(yoko?k:h),maxZoom:21,animate:false});}
+let sn=0,atta=null;async function sen(s,yoru,t0){const n=++sn;kaku();await hitoma();if(n!==sn)return;let y=false;for(const q of haniG()){const v=hani(s)?q.r===s||q.r!=='ichi'&&q.r!=='zen':true;for(const x of q.so)if(state.hidden.has(x)===v){v?state.hidden.delete(x):state.hidden.add(x);y=true;}}futoi(s);if(yoru&&state.target===t0&&!B.contains('km'))yose(K9.aru()[s]||state.points);if(y){redraw();hozon();}return y;}
+K9.ato.push((s,t0)=>{miru=false;A5.kaku.ita?.kaku();zuIta.kaku();return sen(s,true,t0);});
+/* 押した釦をもう 1 度押すと、範囲の全部が入る所へ戻る */
+function osu(k){if(kari)kariYame();K9.erabu(k);}
+/* ［範囲：…］は切り替えに 1 つにした。「範囲なし」は、下の色の見方の一覧で消す */
+{const f=haniKaku;haniKaku=function(){f();if(K9.aru().ichi&&!state.demo&&!state.ren5)$('hani').hidden=true;kaku();const s=K9.ima();if(hani(s)&&iro.getLayers().length&&!haniG().some(q=>q.r===s&&haniDeru(q)))iro.clearLayers();else if(hani(s)&&!iro.getLayers().length&&atta===state.points&&haniG().some(q=>q.r===s&&haniDeru(q)))futoi(s);};}
+/* まとめを入れ直した時も、選んだ組の形に合わせる（地図は動かさない） */
+const awase=()=>{kaku();if(atta!==state.points&&K9.aru().ichi){atta=state.points;setTimeout(()=>sen(K9.ima(),false),0);}else if(!K9.aru().ichi||state.demo)iro.clearLayers();};{const f=redraw;redraw=function(){f();awase();};}
+/* 行き先の角が釦の下に隠れる時は、空いている四角へ寄せ直す */
+{const f=misero;misero=function(p,osu_){f(p,osu_);if(innerWidth>760||B.contains('km')||B.contains('surface-mode')||kE.hidden||!K9.naka(p))return;const m=map.getContainer().getBoundingClientRect(),q=map.latLngToContainerPoint(ll(p)),x=q.x+m.left,y=q.y+m.top;if(![...document.querySelectorAll('.map-tools button,#tr-chizu button,#k9-kiri button')].some(e=>{const r=e.getBoundingClientRect();return r.width&&x>r.left-42&&x<r.right+42&&y>r.top-20&&y<r.bottom+52;}))return;const a=aki(),c=state.current,ue=a.y+44,shita=a.k.paddingBottomRight[1]+44;if(a.H-ue-shita<40){const z=map.getSize();map.panBy([q.x-z.x*.36,q.y-(a.H-shita)],{animate:false});return;}if(c)map.fitBounds(L.latLngBounds([ll(c),ll(p)]),{paddingTopLeft:[44,ue],paddingBottomRight:[44,shita],maxZoom:21,animate:false});else map.panBy([q.x-map.getSize().x/2,q.y-(ue+a.H-shita)/2],{animate:false});};}
+/* ---- 撮った後・取り消した後に、スマホの写真から選ぶ手を出す（地図の表からは外した）。［全部まとめて出す］の頭にも置く ---- */
+if(A5.toru){const eB=()=>{const b=el('button',{type:'button',className:'quiet',textContent:'スマホの写真から選ぶ'});b.onclick=()=>{eE.hidden=true;A5.toru.toru('chizu',1);};return b;},eE=el('div',{id:'k9-era',hidden:true},eB());let eT=0,hata=false;document.body.append(eE);$('tr-open').addEventListener('click',()=>{hata=true;eE.hidden=true;},true);const deru=()=>{if(!hata||B.contains('kara'))return;hata=false;const n=document.querySelector('.navigation').getBoundingClientRect();eE.style.bottom=Math.max(8,innerHeight-n.top+8)+'px';eE.hidden=false;clearTimeout(eT);eT=setTimeout(()=>{eE.hidden=true;},10000);};for(const e of['change','cancel'])$('tr-cam').addEventListener(e,deru);
+document.body.classList.add('k9-toru');const d=$('ds');if(d){const b=eB();b.className='quiet k9-ds';b.textContent='スマホの写真から選んで足す';d.querySelector('.ds-k').before(b);b.onclick=()=>{d.close();A5.toru.toru('chizu',1);};}}
+/* ---- 1 回押したら案内 ---- */
+const nE=el('b'),mB=el('button',{type:'button'}),iE=el('div',{id:'k9-iku',role:'status',hidden:true},nE,mB);document.body.append(iE);let iT=0,maeT=null;
+const kesu=()=>{clearTimeout(iT);iE.hidden=true;};
+function deta(p){kae(nE,p.name+' へ案内');kae(mB,maeT?'前の行き先へ（'+maeT.name+'）':'やめる');const n=document.querySelector('.navigation').getBoundingClientRect();iE.style.bottom=Math.max(8,innerHeight-n.top+8)+'px';iE.hidden=false;clearTimeout(iT);iT=setTimeout(kesu,8000);}
+function yameru(){state.target=null;state.ou=false;updateNav();redraw();hozon();}
+mB.onclick=safe(()=>{const m=maeT;maeT=null;kesu();if(m){target(m,m.name,m.pickSource);misero(m);}else yameru();});
+const chu=()=>Boolean(A5.hakaru.H()?.hakatteiru?.()||A5.toru?.isogashi()||document.querySelector('dialog[open]'));
+/* 押した所から線までの離れ（画面の画素） */
+const kyoL=(P,x,y)=>{let d=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],dx=b.x-a.x,dy=b.y-a.y,D=dx*dx+dy*dy,t=D?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/D)):0;d=Math.min(d,Math.hypot(a.x+t*dx-x,a.y+t*dy-y));}return d;};
+/* 押した所に当たる角。① 点の丸か番号の札 ② 選んだ範囲の線の近く→一番近い角 */
+function ateru(at){const s=K9.ima(),p=C.toXY(at,zone()),mpp=pxM(at),r=sagasu(at,YUBI,false),k=r.L.find(q=>String(q.p?.kagi||'').startsWith('kk|')),kd=k?k.d:1e9;let q=null,d=1e9;const t=r.L.find(q=>q.p?.kagi&&!String(q.p.kagi).startsWith('kk|')&&K9.kumi(q.p));if(t){q=t.p;d=t.d;}
+ /* 点の丸のすぐ近く（12 画素）を押した時は、かぶさっている隣の番号の札より、一番近い丸を取る */
+ if(t){let m=12*mpp,n=null;for(const g of r.L){const a=g.p;if(!a?.kagi||String(a.kagi).startsWith('kk|')||!K9.kumi(a))continue;const f=Math.hypot(a.x-p.x,a.y-p.y);if(f<=m){m=f;n=a;}}if(n){q=n;d=m/mpp;}}
+ if((!q||K9.dake())&&hani(s)&&haniG().some(g=>g.r===s&&haniDeru(g))){const e=Math.min(...senL(s).map(P=>kyoL(P,p.x,p.y)))/mpp;if(e<=YUBI){let m=1e18,n=null;for(const a of K9.aru()[s]){const f=(a.x-p.x)**2+(a.y-p.y)**2;if(f<m){m=f;n=a;}}/* 残っている点（測った点・案内中の点）の方が近ければ、その点 */if(!q||Math.sqrt(m)/mpp<=Math.hypot(q.x-p.x,q.y-p.y)/mpp){q=n;d=e;}}}
+ return{q,d,kaku:kd<=d&&kd<=YUBI};}
+{const f=chooseMap;chooseMap=function(at,...a){if(!K9.aru().ichi||state.demo||state.ren5||state.simMode||B.contains('km')||B.contains('km-zude')||B.contains('zude')||B.contains('surface-mode')||freeMapSurface())return f(at,...a);
+ const r=ateru(at);if(r.kaku)return f(at,...a);if(!r.q)return K9.dake()&&!state.erabu&&!kari?undefined:f(at,...a);
+ if(chu())return notice('測っている・写真を残している途中なので、行き先は替えていません。');
+ const q=r.q,t=state.target;if(kari)kariYame();state.erabu=false;if(t?.kagi===q.kagi){misero(q);return deta(q);}maeT=t?{...t}:null;miruSet(false);target(q,q.name,q.sourceFormat==='SIM'?'SIM':'CSV');misero(q);deta(q);};}
+document.addEventListener('cad-target',()=>{if(!iE.hidden&&!nE.textContent.startsWith(state.target?.name+' '))kesu();});
+A5.osu9={miru:()=>miru,osu,sen,kE,iE,tB,ateru,senL,ten:()=>ten,mae:()=>maeT};if(state.points.length)awase();else kaku();
 })();
 </script></body></html>
